@@ -1,0 +1,42 @@
+[package]
+name = "agentlemancer-ui"
+description = "ratatui rendering of the derived sidebar and key-to-Intent mapping"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+agentlemancer-core = { path = "../agentlemancer-core" }
+ratatui.workspace = true
+crossterm.workspace = true
+thiserror.workspace = true
+
+# Parses the three theme files this crate compiles in (`design/themes/*.toml`, `theme::load`).
+# The same parser `agentlemancer::config` uses — one TOML implementation in the workspace, not two
+# (Boring Tech First).
+toml.workspace = true
+
+# Reviewed Boring-Tech-First addition (Arc 22 slice 3, the operator's Q15 ruling, ADR-0058): a
+# Spell's `glyph` must be exactly one grapheme
+# cluster, and `unicode-segmentation` is the de-facto standard segmenter — already locked at this
+# version through ratatui, so the direct pin adds one lockfile edge and no package. Never a
+# hand-rolled grapheme rule. Used only by the glyph validation (`spell_glyph`).
+unicode-segmentation = "=1.13.3"
+
+[features]
+# `render::frame_lines`: one frame drawn off-screen as text, for the tests of a crate that does
+# not depend on ratatui itself (the `agentlemancer` shell's gather-to-screen tests). Never enabled by a
+# production build.
+testkit = []
+
+# The shared test kit (`core::ports::fakes`, `VerifiedPane::for_test`): a Card with a
+# this-tick pane is the fixture every action test needs, and minting one for real would make
+# every UI test depend on running a whole reconcile pass.
+[dev-dependencies]
+agentlemancer-core = { path = "../agentlemancer-core", features = ["fakes"] }
+
+[lints]
+workspace = true

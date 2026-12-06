@@ -1,0 +1,33 @@
+[package]
+name = "agentlemancer-core"
+description = "Pure core: domain types, port definitions, event fold, reconcile, plan"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+# Dependencies arrive when a module first needs them; everything is pinned in the workspace
+# Cargo.toml. Still deliberately absent:
+#   - no serde — domain types carry no serialization; the two persisted formats are one-way
+#     doors owned by agentlemancer-store and agentlemancer-event-log, each mapping through its own
+#     private versioned DTO (Reversibility). See the module doc of src/domain.rs.
+[dependencies]
+# One typed error enum per port boundary (PRINCIPLES.md "Errors"), arrived with core::ports.
+thiserror = { workspace = true }
+
+[features]
+# Scripted test adapters (FakeMux, FakeProcessTable) for downstream crates' tests.
+fakes = []
+
+[dev-dependencies]
+# Self-dependency enabling `fakes`: makes `cargo test --workspace` (the documented gate)
+# compile and run the fakes and their tests without any downstream crate opting in.
+agentlemancer-core = { path = ".", features = ["fakes"] }
+# The proptest surface is FoldedEvents + reconcile (ARCHITECTURE.md "Cross-cutting
+# invariants"): order-tolerance and duplicate-absorption are properties, not examples.
+proptest = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,8 @@
+# The one toolchain every gate runs on: CI, the local battery and the worker and e2e images
+# (docker/*.Dockerfile, rust 1.99.0). An unpinned CI took the runner's stable, which moved to
+# 1.100 on 2026-12-01 and failed clippy on lints 1.99 does not raise. Moving to a newer toolchain
+# is its own change: bump this file and the images together and fix what the new clippy finds.
+[toolchain]
+channel = "1.99.0"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

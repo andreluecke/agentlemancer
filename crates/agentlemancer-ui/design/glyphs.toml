@@ -1,0 +1,233 @@
+# State, badge and structural glyphs, in three tiers.
+#
+# Provenance: Claude Design handover 2026-08-12, audited and corrected per ADR-0014.
+#
+# The tier is never auto-detected: font probing lies, and a wrong guess shifts every column in
+# the pane. It is a config key (`[theme] tier`), and `gentle doctor` prints one probe row per tier so
+# a user can see which one their own font actually draws.
+#
+# Every codepoint below was verified against the fonts actually installed on the author's machine
+# by reading each font's `cmap` table (ADR-0014's audit):
+#
+#   unicode   present in Menlo AND MesloLGS NF        (the two fonts a sidebar is likely to meet)
+#   nerdfont  present in MesloLGS NF and SymbolsNerdFontMono only — the tier is opt-in for that
+#   ascii     7-bit throughout, so a piped capture stays diff-able
+#
+# The handover's worktree glyph `⋔` (U+22D4) was in **no** installed monospace font — not Menlo,
+# not SFNSMono, not MesloLGS NF, not SymbolsNerdFontMono — and is replaced by `ψ` (U+03C8), which
+# is in all three text fonts and reads as a three-pronged fork.
+
+[glyphs]
+tier      = "unicode"   # the shipped default; `[theme] tier` in config.toml overrides it
+per_state = true        # false draws state.idle's "●" for all six states (ADR-0014, R-per-state)
+
+# --- states ---------------------------------------------------------------------------
+# Silhouette carries "how alive is it", colour carries which, and the *word* is what guarantees
+# both: list rows are one line, so the state word is, under `per_state = false`, the dim word in
+# the one fixed-width block every attention and agent row reserves before its age, in S and M
+# alike (ADR-0037, Arc 18, R15); the reason column's plain word in M; the reason on the
+# second line a selected Waiting, Done or Busy agent's attention or agent row grows in S; and the
+# detail pane's and `I`'s state line. Legible with colour switched off: ○ ◐ ● differ by fill,
+# ◆ by outline, ◌ by texture, ✓ by stroke — a completed turn, `ADR-0029`.
+
+[glyphs.state]
+dead    = { unicode = "○", nerdfont = "", ascii = "." }
+busy    = { unicode = "◐", nerdfont = "", ascii = "*" }
+waiting = { unicode = "◆", nerdfont = "", ascii = "!" }
+idle    = { unicode = "●", nerdfont = "", ascii = "o" }
+unknown = { unicode = "◌", nerdfont = "◌", ascii = "-" }
+done    = { unicode = "✓", nerdfont = "", ascii = "+" }
+# Unknown is the dotted circle in nerdfont too, and `-` in ascii (the operator's ruling I27, Arc 20
+# slice 5, replacing Font Awesome's `fa-question-circle` and `?`): a question mark "literally raises
+# questions", too strong for "alive, signals insufficient". `-` is also the detached badge's ascii
+# spelling; that is a different slot, the repeat the rule below allows.
+# Done's check is `✗`'s counterpart (`Structure::NoticeFailed`) and one cell wide, measured like
+# every other cell in this slot by `every_glyph_is_the_width_the_fixed_column_was_laid_out_for`
+# in src/theme/glyphs.rs. The nerdfont cell is Font Awesome 4 `fa-check`:
+# the Private Use Area codepoint, like the other four Private Use Area cells of this slot — the character
+# prints as nothing at all in a plain editor, which is why `gentle doctor`'s per-tier probe row exists.
+# `+`, not `!` or `*`: both are taken in this tier's state slot, and `+` is the 7-bit tick.
+
+# --- the turning Busy glyph -------------------------------------------------------------
+# While `[list] animation` is on, a Busy agent's glyph on its attention row and its agent row
+# turns through these, one frame per 200 ms (the operator's ask, 2026-10-24); the header counts,
+# a folded worktree's glyph block, the Finder and the detail pane keep the still glyph above.
+# `per_state = false` turns nothing: Busy is Idle's `●` there. unicode: the half-filled circle
+# turning clockwise from the still `◐` — U+25D0–25D3 sit in every installed font that has `◐`
+# (fc-list, 2026-10-24, DejaVu Sans Mono and every MesloLG* Nerd Font among them; Menlo descends
+# from DejaVu — an inference, not a cmap read). nerdfont: the Fira Code spinner arcs U+EE06–EE0B,
+# read from MesloLGS Nerd Font Mono's charset on the development machine; Nerd Fonts ships them from 3.0. ascii:
+# the still `*` alone, so a piped capture stays diff-able.
+[glyphs.busy_frames]
+unicode  = ["◐", "◓", "◑", "◒"]
+nerdfont = ["\uee06", "\uee07", "\uee08", "\uee09", "\uee0a", "\uee0b"]
+ascii    = ["*"]
+
+# --- badges ---------------------------------------------------------------------------
+# Every list row draws one glyph per badge it wears, at every width (ADR-0035, Q5 (a)):
+# the badge words are on the second line a selected Waiting, Done or Busy agent's attention or
+# agent row grows (Arc 18, Q8 (a)), in the detail pane and in `I`.
+
+[glyphs.badge]
+worktree    = { unicode = "ψ", nerdfont = "", ascii = "y" }
+shadowrealm = { unicode = "☾", nerdfont = "", ascii = "~" }
+detached    = { unicode = "∅", nerdfont = "", ascii = "-" }
+contested   = { unicode = "!", nerdfont = "", ascii = "X" }
+superseded  = { unicode = "»", nerdfont = "", ascii = ">" }
+lineage     = { unicode = "≡", nerdfont = "", ascii = "=" }
+raised      = { unicode = "↑", nerdfont = "", ascii = "^" }
+buried      = { unicode = "↓", nerdfont = "", ascii = "v" }
+
+# contested is the one badge that reports a *fault* rather than a placement, and the only one
+# drawn in role.alert rather than text.dim. The handover said it was "the same `!` in all three
+# tiers on purpose"; it never was (the nerdfont tier already gave it U+F071), and in the ascii
+# tier `!` was also the Waiting state. `!` stays with the state that summons a human — the state
+# column is the first thing a reader's eye lands on — and contested takes `X`, which is 7-bit and
+# therefore exactly as font-independent as `!` was.
+
+# --- structural glyphs ----------------------------------------------------------------
+# Tiered like everything else. The handover left this table untiered while claiming the ascii
+# tier was 7-bit throughout; it was not (▾ ▸ └ · … ↑ ✕, and a Private Use Area tag edge).
+
+[glyphs.structure]
+fold_open       = { unicode = "▾",  nerdfont = "▾",       ascii = "v" }
+fold_closed     = { unicode = "▸",  nerdfont = "▸",       ascii = ">" }
+crypt_tag_edge  = { unicode = "❯",  nerdfont = "",  ascii = ":" }
+lineage_row     = { unicode = "└ ", nerdfont = "└ ",      ascii = "`-" }
+separator       = { unicode = " · ", nerdfont = " · ",    ascii = " - " }
+truncate        = { unicode = "…",  nerdfont = "…",       ascii = "~" }
+scrolled_above  = { unicode = "↑",  nerdfont = "↑",       ascii = "^" }
+finder_close    = { unicode = "✕",  nerdfont = "✕",       ascii = "x" }
+chamber_main    = { unicode = "⌂",  nerdfont = "",  ascii = "@" }
+chamber_linked  = { unicode = "ψ",  nerdfont = "",  ascii = "y" }
+divider         = { unicode = "─",  nerdfont = "─",       ascii = "_" }
+cell_empty      = { unicode = "□",  nerdfont = "□",       ascii = "-" }
+cell_half       = { unicode = "⬓",  nerdfont = "⬓",       ascii = "=" }
+cell_full       = { unicode = "■",  nerdfont = "■",       ascii = "#" }
+dirty           = { unicode = "✎",  nerdfont = "✎",       ascii = "%" }
+notice_degraded = { unicode = "!",  nerdfont = "!",       ascii = "!" }
+notice_failed   = { unicode = "✗",  nerdfont = "✗",       ascii = "X" }
+armed           = { unicode = "➤",  nerdfont = "➤",       ascii = "&" }
+armed_chamber   = { unicode = "⇨",  nerdfont = "⇨",       ascii = "$" }
+glow_edge       = { unicode = "▌",  nerdfont = "▌",       ascii = "|" }
+
+# chamber_main and chamber_linked open a worktree row (Arc 15, ADR-0031): the project's own folder
+# (its main checkout, or a plain folder's single row) and a linked worktree. ψ repeats the worktree
+# badge's shape on purpose -- it is the same idea -- and the badge slot is a different slot, so the
+# repeat is not one this file's uniqueness rule forbids. ⌂ is U+2302 HOUSE, text presentation.
+
+# divider is the one line between the attention sections and the projects (ADR-0035, R5),
+# repeated across the list in surface.rule. ─ is U+2500 BOX DRAWINGS LIGHT HORIZONTAL, one cell;
+# the ascii tier's `_` is no other ascii glyph (`-` is the operator's empty cell, Y9).
+
+# cell_empty, cell_half and cell_full are a worktree's three cells -- development, review, merge
+# (ADR-0035): fill is the stage reached, so the shape alone tells the stages apart with
+# colour switched off (Q4). □ U+25A1, ⬓ U+2B13 SQUARE WITH BOTTOM HALF BLACK, ■ U+25A0, all text
+# presentation and one cell; `- = #` in 7-bit, thinnest to heaviest. dirty (✎ U+270E, ascii `%`,
+# Q4) marks uncommitted changes; `%` is no state, badge or structure glyph of the ascii tier.
+
+# notice_degraded and notice_failed are the footer's two notice-badge markers (render.rs's
+# notice_marker, one per NoticeSeverity). QA round 2 caught notice_failed hardcoded as
+# "\u{2717}" straight past every tier -- verified on screen still drawing the U+2717 mark
+# under tier = "ascii" -- while notice_degraded's "!" was never wrong, only untiered; both
+# now live here, once, with "!" identical across all three tiers (there was nothing to
+# change) and notice_failed taking "X" in ascii, because "!" is already this tier's Waiting
+# state *and* notice_degraded's own glyph, and the Contested badge's "X" is a different slot
+# from this one, so the repeat is not the kind this file's own uniqueness rule (below) forbids.
+
+# armed opens an armed agent row (Arc 17 follow-up) in its first cell, the one every agent row
+# leaves blank, so the row says "armed" in a shape and not only in surface.armed: under NO_COLOR
+# and on a colour-blind eye the tint is gone and the mark is not. ➤ is U+27A4 BLACK RIGHTWARDS
+# ARROWHEAD — text presentation, East-Asian-width Neutral, one cell; present in MesloLGS NF and
+# DejaVu Sans Mono (read with fc-list on the author's Linux machine, 2026-10-18). Menlo was NOT
+# re-read: the Mac was unreachable; Menlo descends from DejaVu, which has it, but that is an
+# inference, not a cmap read. `&` in 7-bit: `>` is fold_closed's, and `*`/`+` would read as
+# the Busy/Done state glyph drawn right beside it.
+
+# armed_chamber opens an armed worktree row (Arc 18, R9) in column 0, the cell a worktree row
+# leaves blank, drawn in state.idle on surface.armed_chamber: an armed worktree is never mistaken
+# for an armed agent, in a shape as well as in a tint. ⇨ is U+21E8 RIGHTWARDS WHITE ARROW —
+# East-Asian-width Neutral, text presentation, one cell; present in MesloLGS NF and DejaVu Sans
+# Mono (read with `fc-list ':charset=21e8'` on the author's machine, 2026-10-18). The toy's `»` is
+# the superseded badge's glyph, so it cannot be the mark. `$` in 7-bit: no state, badge, structure,
+# cell or mark glyph uses it.
+
+# glow_edge is the immersive selected row's static glow at its left edge (ADR-0051, Arc 20):
+# the shape carries the selection where the tint's gradient is too subtle to,
+# and under NO_COLOR. ▌ is U+258C LEFT HALF BLOCK, one cell, text presentation. `|` in 7-bit: no
+# state, badge, structure, cell or mark glyph uses it. Plain draws no glow.
+
+# The powerline segment separator U+E0B0 lives in the Private Use Area, so it is a **nerdfont**
+# glyph and nothing else. The unicode tier closes a Crypt tag with `❯` (U+276F) instead — one
+# cell in every mainstream monospace font, no patched font assumed. Today's code draws U+E0B0
+# unconditionally; under the tiers, a default install stops assuming a patched font and the
+# author's own `config.toml` says `tier = "nerdfont"` to keep it (ADR-0014, Consequences).
+#
+# The caret is deliberately absent from this table: it is the terminal's own block caret, drawn
+# by the terminal, and has no codepoint agentlemancer picks.
+
+# --- marks ----------------------------------------------------------------------------
+# Marks inside agentlemancer's own words, not glyphs of their own column: ahead/behind and the minus of
+# a lines count (`↑3 ↓1`, `+12 −4`: the M worktree row, the detail pane, `i`) and the dash before
+# a reason (`Unknown — why`). A slot of its own because their 7-bit spellings are taken in the
+# structure slot (`^` scrolled_above, `v` fold_open, `-` cell_empty); here each is once.
+# The ascii dash ` - ` repeats the structure slot's ascii separator: a different slot (the rule
+# below), and 7-bit has no second dash. The inline separator itself stays structure.separator.
+
+[glyphs.mark]
+ahead  = { unicode = "↑",   nerdfont = "↑",   ascii = "^" }
+behind = { unicode = "↓",   nerdfont = "↓",   ascii = "v" }
+minus  = { unicode = "−",   nerdfont = "−",   ascii = "-" }
+dash   = { unicode = " — ", nerdfont = " — ", ascii = " - " }
+
+# --- quest markers --------------------------------------------------------------------
+# Immersive only (ADR-0052, the operator's ruling I23, Arc 20 slice 5; replacing slice 4's rule):
+# a Waiting agent's attention row and tree row draw `!` **in the state glyph's cell**, in every
+# tier and under `per_state = false`, the toy's form. Done has no quest marker: it keeps its check
+# (`✓`, `fa-check`, `+`) — the agents are the operator's party on a quest, and a `?` belongs to a
+# quest giver, which agentlemancer has none of. The state word still says Waiting, so glyph,
+# marker and word never carry a meaning alone. A slot of its own: `!` is
+# structure.notice_degraded's spelling in every tier and ascii's Waiting state glyph, and a
+# different slot is the repeat the rule below allows.
+
+[glyphs.quest]
+waiting = { unicode = "!", nerdfont = "!", ascii = "!" }
+
+# --- vitals ---------------------------------------------------------------------------
+# Immersive only, from M (80 columns) up (ADR-0052, the operator's ruling I24): every agent row's
+# health bar, right-anchored before the gold — the heart, one `full` cell per share of the
+# context window still left, `empty` cells for the rest, then the percentage, which is always
+# drawn, so the fill colour (the existing healthy / caution / low roles) never means anything
+# alone. ascii opens the bar with `[` and closes it with `]` (`[###..] 39%`). The toy's bar, `hp`.
+
+[glyphs.vitals]
+heart = { unicode = "♥", nerdfont = "♥", ascii = "[" }
+full  = { unicode = "▰", nerdfont = "▰", ascii = "#" }
+empty = { unicode = "▱", nerdfont = "▱", ascii = "." }
+
+# --- motion ---------------------------------------------------------------------------
+# Immersive only (ADR-0054, Arc 20 slice 6): the footer's tip mark, the mascot's speech pointer and
+# the paint a buried row's departing rectangle wears for its 700 ms. Never a state, never a meaning:
+# the row's words and the footer say what happened.
+
+[glyphs.motion]
+tip       = { unicode = "✦", nerdfont = "✦", ascii = "*" }
+pointer   = { unicode = "◂", nerdfont = "◂", ascii = "<" }
+departing = { unicode = "▁", nerdfont = "▁", ascii = "_" }
+
+# --- enforced by test, per tier, per glyph ---------------------------------------------
+#   `unicode-width` == 1 per glyph, except `lineage_row`, `separator` and `dash`, which are
+#     declared multi-cell markers (2, 3 and 3 cells) and are measured as such
+#   no U+FE0F and no emoji presentation      (an emoji cell is two columns)
+#   no Private Use Area outside the nerdfont tier
+#   the ascii tier is 7-bit throughout
+#   within a slot — the state slot, the badge slot, the structure slot, the mark slot, the quest
+#     slot, the vitals slot, the motion slot — no two glyphs of one tier are equal
+#
+# **Known limitation, recorded rather than fixed (ADR-0014, R-eaw).** Every state glyph
+# (○ ◐ ◆ ●, and ψ ☾ ∅ » ≡ ↑ ↓ among the badges) has East-Asian Width **Ambiguous**. `unicode-width`
+# answers 1, which is what ratatui's layout assumes and what WezTerm draws by default — but a
+# terminal configured with `treat_east_asian_ambiguous_width_as_wide` renders them in two cells
+# and every column right of the glyph shifts. There is no query-free way to find that setting out,
+# so it is documented here and the ascii tier is the escape hatch. (`◌` U+25CC is Neutral, and
+# so is `❯` U+276F.)

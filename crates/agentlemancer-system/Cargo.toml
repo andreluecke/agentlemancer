@@ -1,0 +1,25 @@
+[package]
+name = "agentlemancer-system"
+description = "Production adapters for the machine: wezterm cli (Mux), ps (ProcessInspector), git (RepoProbe)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+agentlemancer-core = { path = "../agentlemancer-core" }
+serde_json.workspace = true
+thiserror.workspace = true
+
+# The shared test kit (`VerifiedPane::for_test`): FIX 10's recording-stub tests need a
+# `VerifiedPane` to drive `Mux::move_pane_into_portal` without running a whole reconcile pass.
+[dev-dependencies]
+agentlemancer-core = { path = "../agentlemancer-core", features = ["fakes"] }
+tempfile.workspace = true
+# The one executable writer (`ETXTBSY`-safe) and the zombie-aware liveness probe.
+agentlemancer-testkit = { path = "../agentlemancer-testkit" }
+
+[lints]
+workspace = true

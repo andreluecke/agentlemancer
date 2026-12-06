@@ -1,0 +1,92 @@
+{
+ "message": {
+  "parentID": "<redacted 30 chars>",
+  "role": "assistant",
+  "mode": "<redacted 5 chars>",
+  "agent": "<redacted 5 chars>",
+  "path": {
+   "cwd": "<redacted 106 chars>",
+   "root": "<redacted 106 chars>"
+  },
+  "cost": 0,
+  "tokens": {
+   "total": 2716,
+   "input": 152,
+   "output": 4,
+   "reasoning": 0,
+   "cache": {
+    "write": 0,
+    "read": 2560
+   }
+  },
+  "modelID": "gpt-6.1-sol",
+  "providerID": "openai",
+  "time": {
+   "created": 1793081592588,
+   "completed": 1793081595153
+  },
+  "finish": "<redacted 4 chars>"
+ },
+ "tool_part": {
+  "type": "tool",
+  "tool": "apply_patch",
+  "callID": "<redacted 37 chars>",
+  "state": {
+   "status": "completed",
+   "input": {
+    "patchText": "<redacted 127 chars>"
+   },
+   "output": "<redacted 64 chars>",
+   "metadata": {
+    "diff": "<redacted 555 chars>",
+    "files": [
+     {
+      "filePath": "<redacted 131 chars>",
+      "relativePath": "<redacted 24 chars>",
+      "type": "add",
+      "patch": "<redacted 554 chars>",
+      "additions": 1,
+      "deletions": 0
+     }
+    ],
+    "diagnostics": {},
+    "truncated": false
+   },
+   "title": "<redacted 64 chars>",
+   "time": {
+    "start": 1793081592508,
+    "end": 1793081592512
+   }
+  },
+  "metadata": {
+   "openai": {
+    "itemId": "<redacted 53 chars>"
+   }
+  }
+ },
+ "step_finish": {
+  "reason": "<redacted 4 chars>",
+  "snapshot": "<redacted 40 chars>",
+  "type": "step-finish",
+  "tokens": {
+   "total": 2716,
+   "input": 152,
+   "output": 4,
+   "reasoning": 0,
+   "cache": {
+    "write": 0,
+    "read": 2560
+   }
+  },
+  "cost": 0
+ },
+ "session_row": {
+  "cost": 0.0,
+  "tokens_input": 2775,
+  "tokens_output": 64,
+  "tokens_reasoning": 0,
+  "tokens_cache_read": 2560,
+  "tokens_cache_write": 0,
+  "model": "{\"id\":\"gpt-6.1-sol\",\"providerID\":\"openai\",\"variant\":\"default\"}"
+ }
+}

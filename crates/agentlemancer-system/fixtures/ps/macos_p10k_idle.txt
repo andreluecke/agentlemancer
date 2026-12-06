@@ -1,0 +1,5 @@
+  4102 zsh              -zsh
+  4118 zsh              -zsh
+  4119 zsh              -zsh
+  4120 zsh              -zsh
+  4121 gitstatusd-darwi /Users/you/.cache/gitstatus/gitstatusd-darwin-arm64 -G v1.5.4 -s -1 -u -1 -d -1 -c -1 -m -1 -v FATAL -t 16

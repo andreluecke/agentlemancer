@@ -1,0 +1,171 @@
+{
+ "omp": "omp/18.6.0",
+ "captured": "fd_capture.py: one process per scenario on its own private PTY; open = depth-2/3 .jsonl fds of that pid, relative to the agent root",
+ "steps": [
+  {
+   "scenario": "fresh-before-prompt",
+   "process": "A",
+   "mode": "interactive",
+   "argv_session": null,
+   "expect": "none",
+   "session": null,
+   "open": []
+  },
+  {
+   "scenario": "fresh-after-first-reply",
+   "process": "A",
+   "mode": "interactive",
+   "argv_session": null,
+   "expect": "none",
+   "session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "open": []
+  },
+  {
+   "scenario": "fresh-after-second-reply",
+   "process": "A",
+   "mode": "interactive",
+   "argv_session": null,
+   "expect": "owns",
+   "session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T07-10-13-811Z_01a10ae6-1733-767b-9444-e441cfdb0de0.jsonl"
+   ]
+  },
+  {
+   "scenario": "move-off-second-before-reply",
+   "process": "B",
+   "mode": "interactive",
+   "argv_session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "expect": "none",
+   "session": null,
+   "open": []
+  },
+  {
+   "scenario": "move-off-first-holds",
+   "process": "A",
+   "mode": "interactive",
+   "argv_session": null,
+   "expect": "owns",
+   "session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T07-10-13-811Z_01a10ae6-1733-767b-9444-e441cfdb0de0.jsonl"
+   ]
+  },
+  {
+   "scenario": "move-off-second-after-reply",
+   "process": "B",
+   "mode": "interactive",
+   "argv_session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "expect": "owns",
+   "session": "01a10ae6-36ea-7333-9b42-126816db9df8",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T07-10-21-930Z_01a10ae6-36ea-7333-9b42-126816db9df8.jsonl"
+   ]
+  },
+  {
+   "scenario": "move-off-first-still-holds",
+   "process": "A",
+   "mode": "interactive",
+   "argv_session": null,
+   "expect": "owns",
+   "session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T07-10-13-811Z_01a10ae6-1733-767b-9444-e441cfdb0de0.jsonl"
+   ]
+  },
+  {
+   "scenario": "move-off-after-first-closes",
+   "process": "B",
+   "mode": "interactive",
+   "argv_session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "expect": "owns",
+   "session": "01a10ae6-36ea-7333-9b42-126816db9df8",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T07-10-21-930Z_01a10ae6-36ea-7333-9b42-126816db9df8.jsonl"
+   ]
+  },
+  {
+   "scenario": "new-switch",
+   "process": "B",
+   "mode": "interactive",
+   "argv_session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "expect": "owns",
+   "session": "01a10ae6-42c4-732e-abf5-36bf72f27ac1",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T07-10-24-964Z_01a10ae6-42c4-732e-abf5-36bf72f27ac1.jsonl"
+   ]
+  },
+  {
+   "scenario": "resume-before-reply",
+   "process": "R",
+   "mode": "interactive",
+   "argv_session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "expect": "none",
+   "session": null,
+   "open": []
+  },
+  {
+   "scenario": "resume-after-reply",
+   "process": "R",
+   "mode": "interactive",
+   "argv_session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "expect": "owns",
+   "session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T07-10-13-811Z_01a10ae6-1733-767b-9444-e441cfdb0de0.jsonl"
+   ]
+  },
+  {
+   "scenario": "branch-before-reply",
+   "process": "P",
+   "mode": "rpc",
+   "argv_session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "expect": "none",
+   "session": "01a10ae6-649c-7460-a9ee-bccb17fef312",
+   "open": []
+  },
+  {
+   "scenario": "branch-after-reply",
+   "process": "P",
+   "mode": "rpc",
+   "argv_session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "expect": "owns",
+   "session": "01a10ae6-649c-7460-a9ee-bccb17fef312",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T07-10-33-628Z_01a10ae6-649c-7460-a9ee-bccb17fef312.jsonl"
+   ]
+  },
+  {
+   "scenario": "fork-before-reply",
+   "process": "P",
+   "mode": "rpc",
+   "argv_session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "expect": "none",
+   "session": "01a10ae6-72ea-70cc-b418-7825f4ef3d37",
+   "open": []
+  },
+  {
+   "scenario": "fork-after-reply",
+   "process": "P",
+   "mode": "rpc",
+   "argv_session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "expect": "owns",
+   "session": "01a10ae6-72ea-70cc-b418-7825f4ef3d37",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T07-10-37-290Z_01a10ae6-72ea-70cc-b418-7825f4ef3d37.jsonl"
+   ]
+  },
+  {
+   "scenario": "task-subagent",
+   "process": "P",
+   "mode": "rpc",
+   "argv_session": "01a10ae6-1733-767b-9444-e441cfdb0de0",
+   "expect": "owns",
+   "session": "01a10ae6-72ea-70cc-b418-7825f4ef3d37",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T07-10-37-290Z_01a10ae6-72ea-70cc-b418-7825f4ef3d37.jsonl",
+    "sessions/-tmp-proj/2026-10-05T07-10-37-290Z_01a10ae6-72ea-70cc-b418-7825f4ef3d37/EtaWord.jsonl"
+   ]
+  }
+ ]
+}

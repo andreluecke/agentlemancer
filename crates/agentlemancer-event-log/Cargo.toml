@@ -1,0 +1,24 @@
+[package]
+name = "agentlemancer-event-log"
+description = "The hook event-file format: versioned, add-only append and read (one-way door, ADR-0002)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+# serde + serde_json map `HookEventV1` through this crate's private versioned DTO — the
+# one-way-door format (ADR-0002) lives here, never on the domain types. thiserror types the
+# boundary. No other dependency: reading and appending lines is std I/O.
+[dependencies]
+agentlemancer-core = { path = "../agentlemancer-core" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

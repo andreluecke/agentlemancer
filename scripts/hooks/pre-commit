@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuses a commit whose staged files name a machine, an account or a private address
+# (scripts/identity_census.py), and a commit on main that stages anything under `.arc/`, which
+# holds local run records. Enable once per clone: git config core.hooksPath scripts/hooks
+if [ "$(git symbolic-ref --quiet --short HEAD)" = main ] &&
+	git diff --cached --name-only --diff-filter=d -- .arc | grep -q .; then
+	echo "pre-commit: .arc/ is staged; .arc/ holds local run records and is never committed to main" >&2
+	exit 1
+fi
+exec python3 "$(git rev-parse --show-toplevel)/scripts/identity_census.py" --staged

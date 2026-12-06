@@ -1,0 +1,92 @@
+{"t_ns": 1794095022041805567, "kind": "start", "args": "--permission-mode default"}
+{"t_ns": 1794095032958744638, "kind": "step", "label": "s01-begin", "files": 0}
+{"t_ns": 1794095032978059279, "kind": "type", "text": "Run the shell command `ls -a` once with the Bash tool, then reply with the single word DONE."}
+{"t_ns": 1794095032999983895, "kind": "enter"}
+{"t_ns": 1794095033123000046, "kind": "wait", "regex": "esc to interrupt", "after_s": 0.104}
+{"t_ns": 1794095049132003558, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 15.989}
+{"t_ns": 1794095050177193425, "kind": "step", "label": "s01-tool-turn", "files": 1}
+{"t_ns": 1794095056711467782, "kind": "type", "text": "Run the shell command `false` once with the Bash tool (it exits 1; that is expected), then run `sleep 5` once with the Bash tool, then reply with the single word DONE."}
+{"t_ns": 1794095056732718580, "kind": "enter"}
+{"t_ns": 1794095056855154673, "kind": "wait", "regex": "esc to interrupt", "after_s": 0.103}
+{"t_ns": 1794095071832967245, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 14.957}
+{"t_ns": 1794095072878747941, "kind": "step", "label": "s02-failure-and-sleep5", "files": 1}
+{"t_ns": 1794095079510259557, "kind": "type", "text": "Run the shell command `touch perm-probe.txt` once with the Bash tool, then reply with the single word DONE."}
+{"t_ns": 1794095079529746659, "kind": "enter"}
+{"t_ns": 1794095083229456668, "kind": "wait", "regex": "Do you want to proceed", "after_s": 3.682}
+{"t_ns": 1794095083272457279, "kind": "sleep_begin", "seconds": 20.0}
+{"t_ns": 1794095103272604357, "kind": "sleep_end", "seconds": 20.0}
+{"t_ns": 1794095103294792678, "kind": "key", "keys": ["1"]}
+{"t_ns": 1794095103314170229, "kind": "waitgone", "regex": "Do you want to proceed", "after_s": 0.002}
+{"t_ns": 1794095107617128470, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 4.284}
+{"t_ns": 1794095108666452887, "kind": "step", "label": "s03-permission-dialog-20s", "files": 1}
+{"t_ns": 1794095114599945834, "kind": "type", "text": "Use the AskUserQuestion tool once to ask me which colour I prefer, with exactly two options: Red and Blue. After I answer, reply with my choice in one word."}
+{"t_ns": 1794095114622504833, "kind": "enter"}
+{"t_ns": 1794095117910087072, "kind": "wait", "regex": "(?s)Blue.*(Enter to|to select|Esc to)", "after_s": 3.267}
+{"t_ns": 1794095120581313124, "kind": "sleep_begin", "seconds": 15.0}
+{"t_ns": 1794095135581453685, "kind": "sleep_end", "seconds": 15.0}
+{"t_ns": 1794095135603015850, "kind": "key", "keys": ["2"]}
+{"t_ns": 1794095146020324341, "kind": "waitgone_timeout", "regex": "Which colour do you prefer"}
+{"t_ns": 1794095146044066550, "kind": "enter"}
+{"t_ns": 1794095146064513765, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.001}
+{"t_ns": 1794095147106406190, "kind": "step", "label": "s04-askuserquestion-15s", "files": 1}
+{"t_ns": 1794095157597599265, "kind": "type", "text": "Run the shell command `sleep 20` once with the Bash tool, then reply with the single word DONE."}
+{"t_ns": 1794095157618156349, "kind": "enter"}
+{"t_ns": 1794095157745131838, "kind": "wait", "regex": "esc to interrupt", "after_s": 0.103}
+{"t_ns": 1794095157766014525, "kind": "sleep_begin", "seconds": 6.0}
+{"t_ns": 1794095163766146251, "kind": "sleep_end", "seconds": 6.0}
+{"t_ns": 1794095163786910351, "kind": "type", "text": "Reply with the single word QUEUED."}
+{"t_ns": 1794095163806072432, "kind": "enter"}
+{"t_ns": 1794095300147079658, "kind": "step", "label": "s05-queued-turn-merged-midturn", "files": 1}
+{"t_ns": 1794095307870154456, "kind": "type", "text": "Without using any tools, write a 400-word essay about the history of tea."}
+{"t_ns": 1794095307889737181, "kind": "enter"}
+{"t_ns": 1794095308010991798, "kind": "wait", "regex": "esc to interrupt", "after_s": 0.103}
+{"t_ns": 1794095308030675285, "kind": "sleep_begin", "seconds": 4.0}
+{"t_ns": 1794095312030799872, "kind": "sleep_end", "seconds": 4.0}
+{"t_ns": 1794095312051672200, "kind": "type", "text": "Reply with the single word QUEUED."}
+{"t_ns": 1794095312070769889, "kind": "enter"}
+{"t_ns": 1794095332167018839, "kind": "step", "label": "s05b-queued-turn-during-text", "files": 1}
+{"t_ns": 1794095338219751698, "kind": "type", "text": "Use the Agent tool once, in the foreground (not in the background), with a general-purpose subagent whose task is: run `sleep 3` and then `ls -a` with the Bash tool and report the number of entries. Then reply with that number."}
+{"t_ns": 1794095338239764364, "kind": "enter"}
+{"t_ns": 1794095359640762248, "kind": "step", "label": "s06-foreground-subagent", "files": 3}
+{"t_ns": 1794095365660495312, "kind": "type", "text": "Reply with the single word OK."}
+{"t_ns": 1794095365680472279, "kind": "enter"}
+{"t_ns": 1794095405722745878, "kind": "step", "label": "s07-human-turn-while-agent-pending", "files": 3}
+{"t_ns": 1794095416136979375, "kind": "type", "text": "Launch one general-purpose subagent with the Agent tool IN THE BACKGROUND (run_in_background: true). Its task: run `sleep 45` with the Bash tool, then reply FINISHED. Do not wait for it; after launching, reply with the single word LAUNCHED."}
+{"t_ns": 1794095416156638435, "kind": "enter"}
+{"t_ns": 1794095427219759229, "kind": "step", "label": "s08a-bg-agent-launched", "files": 5}
+{"t_ns": 1794095427240176659, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794095430240300766, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794095430261904882, "kind": "type", "text": "Reply with the single word ONE."}
+{"t_ns": 1794095430282911067, "kind": "enter"}
+{"t_ns": 1794095432313745344, "kind": "step", "label": "s08b-human-one-pending", "files": 5}
+{"t_ns": 1794095432331814147, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794095435331948126, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794095435355010578, "kind": "type", "text": "Reply with the single word TWO."}
+{"t_ns": 1794095435376611668, "kind": "enter"}
+{"t_ns": 1794095436905131261, "kind": "step", "label": "s08c-human-two-pending", "files": 5}
+{"t_ns": 1794095460509498065, "kind": "step", "label": "s08d-notification-turn", "files": 5}
+{"t_ns": 1794095494037116433, "kind": "waitgone", "regex": "(shell still running|general-purpose .*s \u00b7 )", "after_s": 26.571}
+{"t_ns": 1794095494771541153, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.715}
+{"t_ns": 1794095497813335490, "kind": "step", "label": "s08e-all-background-done", "files": 5}
+{"t_ns": 1794095508084514085, "kind": "type", "text": "Run the shell command `sleep 30` with the Bash tool IN THE BACKGROUND (run_in_background: true). Do not wait for it; after launching, reply with the single word LAUNCHED."}
+{"t_ns": 1794095508107106528, "kind": "enter"}
+{"t_ns": 1794095513651263206, "kind": "step", "label": "s09a-bg-shell-launched", "files": 5}
+{"t_ns": 1794095513670361516, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794095516670519402, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794095516694193532, "kind": "type", "text": "Reply with the single word THREE."}
+{"t_ns": 1794095516713890908, "kind": "enter"}
+{"t_ns": 1794095518241090651, "kind": "step", "label": "s09b-human-three-pending", "files": 5}
+{"t_ns": 1794095638345442496, "kind": "waitgone_timeout", "regex": "shell"}
+{"t_ns": 1794095641368863239, "kind": "step", "label": "s09c-shell-notification", "files": 5}
+{"t_ns": 1794095646929749788, "kind": "type", "text": "Run the shell command `sleep 20` once with the Bash tool, then reply with the single word DONE."}
+{"t_ns": 1794095646950576669, "kind": "enter"}
+{"t_ns": 1794095647074480975, "kind": "wait", "regex": "esc to interrupt", "after_s": 0.104}
+{"t_ns": 1794095647095717940, "kind": "wait", "regex": "sleep 20", "after_s": 0.002}
+{"t_ns": 1794095647113190845, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794095652113318006, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794095652134528802, "kind": "key", "keys": ["Escape"]}
+{"t_ns": 1794095652254876874, "kind": "wait", "regex": "Interrupted", "after_s": 0.103}
+{"t_ns": 1794095654276822622, "kind": "step", "label": "s10-interrupted-turn", "files": 5}
+{"t_ns": 1794095654295736510, "kind": "type", "text": "/exit"}
+{"t_ns": 1794095654315486325, "kind": "enter"}
+{"t_ns": 1794095660338974157, "kind": "step", "label": "s11-exit", "files": 5}

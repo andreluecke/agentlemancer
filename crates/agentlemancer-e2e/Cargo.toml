@@ -1,0 +1,72 @@
+[package]
+name = "agentlemancer-e2e"
+description = "End-to-end journeys: a real agentlemancer, driven inside a private headless WezTerm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "agentlemancer_e2e"
+path = "src/lib.rs"
+
+[[test]]
+name = "journeys"
+path = "tests/journeys.rs"
+
+[dependencies]
+# The one-way-door formats are written through their own owners, never re-spelled here:
+# `Store` writes `state.json`, and every hook event goes through the real `agentlemancer hook`
+# subcommand. `agentlemancer-agents` supplies Claude Code's own `projects/<dashed-cwd>` rule.
+agentlemancer-core = { path = "../agentlemancer-core" }
+agentlemancer-store = { path = "../agentlemancer-store" }
+agentlemancer-agents = { path = "../agentlemancer-agents" }
+# The portal renderer this suite's `portal_animation_mechanics.rs` drives against a real, private mux. It is
+# production code now (`agentlemancer_system::portal`) — the spike measures the shipped module, never
+# a copy of it that could drift away from what users get.
+agentlemancer-system = { path = "../agentlemancer-system" }
+# Hook events read back through `EventLog` (`src/live_omp.rs`).
+agentlemancer-event-log = { path = "../agentlemancer-event-log" }
+# Arc 16 slice 2 r1 (F-4): a journey splits agentlemancer's screen at the list column with the
+# renderer's own cell measure (`agentlemancer_ui::render::split_list_column`), never a re-implemented
+# width table that could disagree with what was drawn. A workspace crate, no new third-party one.
+agentlemancer-ui = { path = "../agentlemancer-ui" }
+anyhow.workspace = true
+# Seeds a real opencode `session` table for the wave-28 `gentle raise` journey — the same crate and
+# pinned version `agentlemancer-agents` already reads that table with, never a mock of `SQLite`
+# (ARCHITECTURE.md "Dependency strategy").
+rusqlite.workspace = true
+# `serde`'s derive is used by one type only: `playground::SessionState`, the session file
+# `gentle-qa up` writes and every later invocation reads back. Already in the workspace's approved
+# set (Boring Tech First) — this is that crate's first use *here*, not a new dependency.
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+# The one executable writer (`ETXTBSY`-safe) every stub and stand-in is written with. A normal
+# dependency because this whole crate is a test harness (`publish = false`); still never a
+# dependency of a shipped binary.
+agentlemancer-testkit = { path = "../agentlemancer-testkit" }
+
+[dev-dependencies]
+# The crate's own dependency on agentlemancer-core, with the test kit on for its unit tests only: the
+# production-adapter check in `snappy_tick` needs `VerifiedPane::for_test` (slice 4 r1 F-3). Not a
+# new dependency.
+agentlemancer-core = { path = "../agentlemancer-core", features = ["fakes"] }
+# The crate's own dependency on agentlemancer-ui, with `testkit` on for its tests only:
+# `motion_stimulus_tiers.rs` (bugfix-3 S1-A4) reads frames the real renderer draws in each glyph
+# tier through `agentlemancer_ui::frame_lines`. Not a new dependency.
+agentlemancer-ui = { path = "../agentlemancer-ui", features = ["testkit"] }
+
+[features]
+# Manual checks that need private captures or a LOCAL model: `live_protocol` in the three ledger
+# journeys, J40, and `desk_comparison`, `desk_comparison_motion` and
+# `desk_calibration_the_gauge_passes_a_binary_against_itself` in `ledger_efficiency.rs` (see
+# `docker/README.md`). Neither a contributor's machine nor the e2e image has their prerequisites,
+# so they are compiled only on request:
+# `cargo test -p agentlemancer-e2e --features desk-checks -- --ignored --exact <name>`.
+desk-checks = []
+
+[lints]
+workspace = true

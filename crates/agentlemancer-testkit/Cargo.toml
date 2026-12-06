@@ -1,0 +1,16 @@
+[package]
+name = "agentlemancer-testkit"
+description = "Test-only helpers shared by every crate's tests: the one executable writer and the one process-liveness probe"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+# No dependencies: a dev-dependency of the crates whose tests use it (and a dependency of the
+# test-only `agentlemancer-e2e`), never of a shipped binary.
+[dependencies]
+
+[lints]
+workspace = true

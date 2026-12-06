@@ -1,0 +1,3 @@
+   2841 bash            -bash
+   2903 opencode        opencode
+   3110 node            /usr/lib/node_modules/opencode-ai/bin/opencode --port 4096

@@ -1,0 +1,76 @@
+# Séance
+# Violet-tinted neutrals, ordinary signal colours. danger and waiting share a hue — see [role].
+#
+# Provenance: Claude Design handover 2026-08-12, audited and corrected per ADR-0014.
+#
+# Ratios in comments are, in order:
+#   vs surface.base / vs surface.selection / vs surface.selection_idle / vs #1D252A / vs surface.armed
+#   / vs surface.armed_chamber
+# See cold_crypt.toml's header for what the fourth column is and why it exists.
+
+[theme]
+id      = "seance"
+name    = "Séance"
+default = false
+
+[surface]
+# base is NEVER painted — see cold_crypt.toml.
+base           = "#0C0A12"
+selection      = "#1C1630"   # selected Card, both lines, full pane width
+selection_idle = "#15111F"   # same Card while the pane is unfocused
+armed          = "#331B0E"   # armed Card, every line, focused or not: a copper ember against the
+                             # violet selection tints (ΔE 29.7 / 23.6 from selection / selection_idle)
+armed_chamber  = "#0A2A22"   # armed worktree, its whole row: a deep jade apart from the armed
+                             # Card's copper and the violet selection tints (ΔE 27.1 / 31.1 / 23.8
+                             # from armed / selection / selection_idle; >= 17.6, Arc 18, R10)
+rule           = "#766C9E"   # box drawing, no-data cells: 4.13 / 3.65 / 3.90 / 3.27 / 3.38 / 3.22 (>= 3 on all)
+
+[text]
+selected  = "#F6F3FF"   # 17.97 / 15.90 / 16.95 / 14.21 / 14.71 / 14.03
+primary   = "#E6E1F2"   # 15.37 / 13.60 / 14.50 / 12.16 / 12.59 / 12.01
+secondary = "#A198B8"   # 7.21 / 6.38 / 6.80 / 5.70 / 5.90 / 5.63
+dim       = "#9E94BE"   # 6.96 / 6.16 / 6.57 / 5.50 / 5.70 / 5.44
+inverse   = "#101218"   # on any filled cell — exempt from the rows above, see README
+
+[state]
+idle    = "#6FE3A8"   # 12.39 / 10.96 / 11.69 / 9.80 / 10.15 / 9.68
+busy    = "#E0A64F"   # 9.12 / 8.07 / 8.60 / 7.21 / 7.47 / 7.12
+waiting = "#FF7A85"   # 7.84 / 6.94 / 7.40 / 6.20 / 6.42 / 6.13
+dead    = "#948CAF"   # 6.21 / 5.49 / 5.86 / 4.91 / 5.08 / 4.85
+unknown = "#8FA8D8"   # 8.20 / 7.26 / 7.74 / 6.49 / 6.72 / 6.41
+done    = "#A0C8E0"   # 11.08 / 9.80 / 10.45 / 8.76 / 9.08 / 8.65
+# Done (ADR-0029) sits pale and cool in this theme's own violet-leaning field: `facet` and `dead`
+# hold the violets and `unknown` the blue-grey, so Done takes the pale steel-blue between them.
+# 18 ΔE from its nearest state neighbour. The turn ended; nothing is being asked.
+
+[role]
+danger  = "#FF6B7A"   # 7.15 / 6.33 / 6.75 / 5.66 / 5.86 / 5.59 — and 6.81 as a bg under text.inverse
+match   = "#FFE08A"   # 15.25 / 13.49 / 14.38 / 12.06 / 12.49 / 11.91
+facet   = "#C0A6E8"   # 9.24 / 8.17 / 8.71 / 7.30 / 7.56 / 7.21
+confirm = "state.idle"    # alias, not a copy
+alert   = "role.danger"   # alias, not a copy
+# role.danger and state.waiting share a hue in this theme, and are 1.10:1 apart in luminance.
+# A confirm bar over a Waiting Card must therefore carry a second differentiator: the bar sets a
+# background, the state never does, which is that differentiator. Left as designed — this is the
+# theme's own trade-off, recorded rather than quietly retuned away.
+
+[accent]
+# Crypt tag fill — see cold_crypt.toml for the rule this list is held to.
+#
+# Retuned per index toward this theme's own violet-leaning character (QA round 2: the handover's
+# seance.toml was 7 of 8 entries byte-identical to cold_crypt.toml, an authoring miss — votive's
+# tag list, genuinely retuned per index, is the pattern this follows). Every hue below is pulled
+# toward this theme's own violet — the same hue `surface.rule`, `text.dim`/`text.secondary` and
+# `state.dead` already sit in — while staying in its cold_crypt index's own colour family (green
+# stays green, teal stays teal, ...), so a Crypt tag still reads as the same *kind* of colour
+# across all three shipped themes. Ratios recomputed against `text.inverse`, never eyeballed.
+tag = [
+  "#8ADB76",   # 11.12 : 1 — green, cooled a step toward this theme's violet
+  "#81D3DA",   # 10.93 : 1 — teal, shifted toward cyan
+  "#8EB4F6",   # 8.92 : 1  — blue, deepened toward indigo
+  "#C6A1F7",   # 8.77 : 1  — purple, the hue already nearest violet, barely moved
+  "#F797E4",   # 9.36 : 1  — pink, shifted toward magenta
+  "#F28CAE",   # 8.15 : 1  — salmon, pulled toward rose rather than orange
+  "#ECDD79",   # 13.54 : 1 — gold, kept clear of role.match and state.busy
+  "#94E6D5",   # 12.96 : 1 — mint, kept clear of state.idle and tag[1]
+]

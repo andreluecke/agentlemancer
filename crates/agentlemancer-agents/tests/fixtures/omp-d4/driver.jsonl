@@ -1,0 +1,228 @@
+{"t_ns": 1794143433543791940, "kind": "start", "args": "--model local/LOCAL --advisor"}
+{"t_ns": 1794143433567954248, "kind": "sleep_begin", "seconds": 6.0}
+{"t_ns": 1794143439568111810, "kind": "sleep_end", "seconds": 6.0}
+{"t_ns": 1794143443518954940, "kind": "type", "text": "Use the bash tool to run exactly: sleep 2; echo one . Then reply with the single word DONE."}
+{"t_ns": 1794143443539265598, "kind": "enter"}
+{"t_ns": 1794143443559078395, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794143446559254751, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794143455980304615, "kind": "waitgone", "regex": "\u238b", "after_s": 6.538}
+{"t_ns": 1794143461560920300, "kind": "step", "label": "s01-tool", "files": 2}
+{"t_ns": 1794143466730357918, "kind": "type", "text": "In ONE assistant message, make three bash tool calls in parallel, in this order: (1) sleep 6; echo b  (2) sleep 3; echo a  (3) echo c . Do not run them one after another. Then reply DONE."}
+{"t_ns": 1794143466750637257, "kind": "enter"}
+{"t_ns": 1794143466768899520, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794143468769018632, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794143482135378377, "kind": "waitgone", "regex": "\u238b", "after_s": 13.346}
+{"t_ns": 1794143486728175286, "kind": "step", "label": "s02-parallel", "files": 2}
+{"t_ns": 1794143486748947166, "kind": "type", "text": "Use the bash tool to run: sleep 20; echo slept . Then reply DONE."}
+{"t_ns": 1794143486769367113, "kind": "enter"}
+{"t_ns": 1794143486788832195, "kind": "wait", "regex": "sleep 20", "after_s": 0.001}
+{"t_ns": 1794143486806840474, "kind": "sleep_begin", "seconds": 6.0}
+{"t_ns": 1794143492806960971, "kind": "sleep_end", "seconds": 6.0}
+{"t_ns": 1794143492828064804, "kind": "type", "text": "Steering note: after the sleep, also tell me what 2+2 is."}
+{"t_ns": 1794143492847157114, "kind": "enter"}
+{"t_ns": 1794143492864844950, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794143493864962144, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794143515186531468, "kind": "waitgone", "regex": "\u238b", "after_s": 21.28}
+{"t_ns": 1794143520933482560, "kind": "step", "label": "s03-steer", "files": 2}
+{"t_ns": 1794143520952907886, "kind": "type", "text": "Use the ask tool to ask me one question: which color do I prefer, Red or Blue (two options). Then reply with my choice."}
+{"t_ns": 1794143520972802178, "kind": "enter"}
+{"t_ns": 1794143520992135308, "kind": "wait", "regex": "Blue", "after_s": 0.001}
+{"t_ns": 1794143521009879342, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794143522009990226, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794143524690851844, "kind": "sleep_begin", "seconds": 8.0}
+{"t_ns": 1794143532690999277, "kind": "sleep_end", "seconds": 8.0}
+{"t_ns": 1794143537766262896, "kind": "wait", "regex": "\u23ce select", "after_s": 0.002}
+{"t_ns": 1794143537784407455, "kind": "sleep_begin", "seconds": 15.0}
+{"t_ns": 1794143552784540967, "kind": "sleep_end", "seconds": 15.0}
+{"t_ns": 1794143552806467041, "kind": "key", "keys": ["Down"]}
+{"t_ns": 1794143552826174887, "kind": "key", "keys": ["Enter"]}
+{"t_ns": 1794143556196917454, "kind": "waitgone", "regex": "\u238b", "after_s": 3.353}
+{"t_ns": 1794143559437418475, "kind": "step", "label": "s04-ask", "files": 2}
+{"t_ns": 1794143559456477401, "kind": "type", "text": "Use the ask tool once more: ask me whether I prefer Cats or Dogs (two options). Then reply with my choice."}
+{"t_ns": 1794143559475100324, "kind": "enter"}
+{"t_ns": 1794143562446338472, "kind": "wait", "regex": "\u23ce select", "after_s": 2.953}
+{"t_ns": 1794143562465463504, "kind": "sleep_begin", "seconds": 12.0}
+{"t_ns": 1794143574465597321, "kind": "sleep_end", "seconds": 12.0}
+{"t_ns": 1794143574499007468, "kind": "key", "keys": ["Enter"]}
+{"t_ns": 1794143577016472371, "kind": "waitgone", "regex": "\u238b", "after_s": 2.486}
+{"t_ns": 1794143577083736814, "kind": "step", "label": "s04b-ask-timed", "files": 2}
+{"t_ns": 1794143580230701410, "kind": "type", "text": "Start the command  sleep 15; echo bgdone  with the bash tool as a background job (async: true). Then call the wait tool to block until that job finishes. Then reply DONE."}
+{"t_ns": 1794143580257168781, "kind": "enter"}
+{"t_ns": 1794143580279786337, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794143583279918569, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794143609560440156, "kind": "waitgone", "regex": "\u238b", "after_s": 26.258}
+{"t_ns": 1794143609581058672, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794143612581194964, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794143616554593889, "kind": "step", "label": "s05-async-wait", "files": 2}
+{"t_ns": 1794143616574800017, "kind": "type", "text": "Run  sleep 75; echo late  with the bash tool, normally (not async). If it gets backgrounded, end your turn immediately; do not call wait and do not poll."}
+{"t_ns": 1794143616597361164, "kind": "enter"}
+{"t_ns": 1794143616616079139, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794143619616201780, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794143699581155118, "kind": "waitgone", "regex": "\u238b", "after_s": 79.944}
+{"t_ns": 1794143707853689728, "kind": "step", "label": "s06-autobg-wake", "files": 2}
+{"t_ns": 1794143707872910704, "kind": "type", "text": "Start  sleep 40; echo woke  with the bash tool as a background job (async: true), then end your turn at once with the word STARTED. Do not call wait."}
+{"t_ns": 1794143707894960894, "kind": "enter"}
+{"t_ns": 1794143707913134718, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794143710913271598, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794143754465065229, "kind": "waitgone", "regex": "\u238b", "after_s": 43.52}
+{"t_ns": 1794143754515163851, "kind": "wait", "regex": "completed \\[bash\\] bg_4|bg_4.*(done|completed)", "after_s": 0.002}
+{"t_ns": 1794143754535599987, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794143755535742749, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794143755558750259, "kind": "waitgone", "regex": "\u238b", "after_s": 0.002}
+{"t_ns": 1794143762071517006, "kind": "step", "label": "s06b-async-idle-wake", "files": 2}
+{"t_ns": 1794143762091716650, "kind": "type", "text": "Start  sleep 30; echo woke2  with the bash tool as a background job (async: true), then end your turn at once with the word STARTED. Do not call wait."}
+{"t_ns": 1794143762111417382, "kind": "enter"}
+{"t_ns": 1794143762129619700, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794143764129744364, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794143798208165247, "kind": "wait", "regex": "\\n \u03c0 > ", "after_s": 34.058}
+{"t_ns": 1794143798249704765, "kind": "wait", "regex": "completed \\[bash\\] bg_5", "after_s": 0.001}
+{"t_ns": 1794143798269150639, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794143799269302382, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794143799293056518, "kind": "wait", "regex": "\\n \u03c0 > ", "after_s": 0.002}
+{"t_ns": 1794143819862798270, "kind": "step", "label": "s06c-async-idle-wake2", "files": 2}
+{"t_ns": 1794143819882400524, "kind": "type", "text": "Use the task tool to spawn exactly ONE subagent named Sleeper whose task is: run  sleep 5; ls  with bash, then report the output. Then end your turn; its result will arrive on its own."}
+{"t_ns": 1794143819901696982, "kind": "enter"}
+{"t_ns": 1794143819919930110, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794143824920053311, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794143827261888979, "kind": "sleep_begin", "seconds": 45.0}
+{"t_ns": 1794143872262014749, "kind": "sleep_end", "seconds": 45.0}
+{"t_ns": 1794143875937109308, "kind": "step", "label": "s07-task", "files": 4}
+{"t_ns": 1794143875965495775, "kind": "type", "text": "Now send the finished subagent Sleeper a follow-up message (write to agent://Sleeper) asking it to run  sleep 2; echo revived  with bash and report. Then end your turn; its answer will arrive on its own."}
+{"t_ns": 1794143875995615924, "kind": "enter"}
+{"t_ns": 1794143876022552300, "kind": "sleep_begin", "seconds": 40.0}
+{"t_ns": 1794143916022707815, "kind": "sleep_end", "seconds": 40.0}
+{"t_ns": 1794143919917878263, "kind": "step", "label": "s07b-revive", "files": 4}
+{"t_ns": 1794143919937306023, "kind": "type", "text": "Use the bash tool to run: sleep 30; echo never . Then reply DONE."}
+{"t_ns": 1794143919957032684, "kind": "enter"}
+{"t_ns": 1794143923945722994, "kind": "wait", "regex": "\u25b6 sleep 30", "after_s": 3.971}
+{"t_ns": 1794143923968571079, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794143928968707113, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794143928990519599, "kind": "key", "keys": ["Escape"]}
+{"t_ns": 1794143929008835784, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794143932008964489, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794143932054527936, "kind": "wait", "regex": "\\n \u03c0 > ", "after_s": 0.002}
+{"t_ns": 1794143936330784758, "kind": "step", "label": "s08-abort-tool", "files": 4}
+{"t_ns": 1794143936351547900, "kind": "type", "text": "Write a 1500-word essay about the history of clocks. Do not use any tools."}
+{"t_ns": 1794143936371810954, "kind": "enter"}
+{"t_ns": 1794143936390172667, "kind": "sleep_begin", "seconds": 6.0}
+{"t_ns": 1794143942390308389, "kind": "sleep_end", "seconds": 6.0}
+{"t_ns": 1794143942431645119, "kind": "key", "keys": ["Escape"]}
+{"t_ns": 1794143942449167428, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794143945449307700, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794143945470433194, "kind": "wait", "regex": "\\n \u03c0 > ", "after_s": 0.001}
+{"t_ns": 1794143947540997597, "kind": "step", "label": "s08b-abort-request", "files": 4}
+{"t_ns": 1794143952858917901, "kind": "type", "text": "/compact"}
+{"t_ns": 1794143952876143162, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794143953876274548, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794143956278007564, "kind": "enter"}
+{"t_ns": 1794143956295554039, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794143958295678914, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794143958337296852, "kind": "wait", "regex": "\\n \u03c0 > ", "after_s": 0.001}
+{"t_ns": 1794143958356561790, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794143960356698649, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794143972181600320, "kind": "step", "label": "s09a-compact-too-small", "files": 4}
+{"t_ns": 1794143972200899333, "kind": "type", "text": "Use the read tool to read the file notes.txt in full (all 3000 lines; page through it if the tool truncates). Do not summarize it. Then reply READ."}
+{"t_ns": 1794143972220683685, "kind": "enter"}
+{"t_ns": 1794143972238741217, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794143977238852107, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794144164413068153, "kind": "wait", "regex": "\\n \u03c0 > ", "after_s": 187.155}
+{"t_ns": 1794144168636421222, "kind": "step", "label": "s09b-essay", "files": 4}
+{"t_ns": 1794144168655581821, "kind": "type", "text": "Yes: now use the read tool to read notes.txt in full, all 3000 lines, paging if truncated. Then reply READ and nothing else."}
+{"t_ns": 1794144168677712374, "kind": "enter"}
+{"t_ns": 1794144168695486022, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794144173695618445, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794144255187262504, "kind": "wait", "regex": "\\n \u03c0 > ", "after_s": 81.469}
+{"t_ns": 1794144258861653081, "kind": "step", "label": "s09c-read", "files": 4}
+{"t_ns": 1794144258882015576, "kind": "type", "text": "/compact"}
+{"t_ns": 1794144258900072936, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794144259900190001, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794144259921946559, "kind": "enter"}
+{"t_ns": 1794144259940120352, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144262940252035, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144262984236062, "kind": "wait", "regex": "\\n \u03c0 > ", "after_s": 0.001}
+{"t_ns": 1794144263002896735, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794144265003069014, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794144453264312373, "kind": "waitgone", "regex": "Compacting context", "after_s": 184.382}
+{"t_ns": 1794144453283935305, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794144455284058022, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794144460426166491, "kind": "step", "label": "s09d-compact", "files": 4}
+{"t_ns": 1794144465249977358, "kind": "type", "text": "/exit"}
+{"t_ns": 1794144465267585079, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794144466267715349, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794144466289067245, "kind": "enter"}
+{"t_ns": 1794144466306898984, "kind": "sleep_begin", "seconds": 4.0}
+{"t_ns": 1794144470307019077, "kind": "sleep_end", "seconds": 4.0}
+{"t_ns": 1794144473392975559, "kind": "step", "label": "s10-exit", "files": 4}
+{"t_ns": 1794144476425939181, "kind": "start", "args": "--model local/LOCAL --advisor --resume 01a1bb48-34eb"}
+{"t_ns": 1794144476445644099, "kind": "sleep_begin", "seconds": 6.0}
+{"t_ns": 1794144482445769541, "kind": "sleep_end", "seconds": 6.0}
+{"t_ns": 1794144486466959759, "kind": "type", "text": "Start  sleep 10; echo resumed  with the bash tool as a background job (async: true), then end your turn at once with the word STARTED. Do not call wait."}
+{"t_ns": 1794144486486595434, "kind": "enter"}
+{"t_ns": 1794144486504802431, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794144488504927240, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794144499962840642, "kind": "wait", "regex": "Background job completed \\[bash\\] bg_\\d+ \\(10", "after_s": 11.437}
+{"t_ns": 1794144499999311684, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794144500999530301, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794144526090049368, "kind": "wait", "regex": "\\n \u03c0 > ", "after_s": 25.061}
+{"t_ns": 1794144532001190185, "kind": "step", "label": "s11-resume-bg1", "files": 4}
+{"t_ns": 1794144532027112703, "kind": "type", "text": "/fork"}
+{"t_ns": 1794144532066389415, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794144533066548739, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794144533108868635, "kind": "enter"}
+{"t_ns": 1794144533129764790, "kind": "sleep_begin", "seconds": 4.0}
+{"t_ns": 1794144537129896645, "kind": "sleep_end", "seconds": 4.0}
+{"t_ns": 1794144541656535289, "kind": "step", "label": "s12-fork", "files": 8}
+{"t_ns": 1794144541678169763, "kind": "type", "text": "Use the bash tool to run: sleep 1; echo forked . Then reply DONE."}
+{"t_ns": 1794144541700055418, "kind": "enter"}
+{"t_ns": 1794144541719648784, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144544719805177, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144559788270065, "kind": "wait", "regex": "\\n \u03c0 > ", "after_s": 15.048}
+{"t_ns": 1794144564750170170, "kind": "step", "label": "s12b-fork-own", "files": 8}
+{"t_ns": 1794144564769436050, "kind": "type", "text": "Use the bash tool to run: sleep 30; echo hup . Then reply DONE."}
+{"t_ns": 1794144564788112051, "kind": "enter"}
+{"t_ns": 1794144573149993294, "kind": "wait", "regex": "\u25b6 sleep 30", "after_s": 8.344}
+{"t_ns": 1794144573171173350, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794144578171317682, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794144578194398821, "kind": "stop"}
+{"t_ns": 1794144578212573778, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144581212715238, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144594794946742, "kind": "step", "label": "s13-sighup-pending", "files": 8}
+{"t_ns": 1794144594820194532, "kind": "start", "args": "--model local/LOCAL --advisor --resume 01a1bb58"}
+{"t_ns": 1794144594839748642, "kind": "sleep_begin", "seconds": 6.0}
+{"t_ns": 1794144600839879009, "kind": "sleep_end", "seconds": 6.0}
+{"t_ns": 1794144604517547015, "kind": "type", "text": "Reply with the single word BACK. Do not use tools."}
+{"t_ns": 1794144604537062793, "kind": "enter"}
+{"t_ns": 1794144604555008450, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144607555144249, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144613793259890, "kind": "wait", "regex": "\\n \u03c0 > ", "after_s": 6.216}
+{"t_ns": 1794144613813841764, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794144615813967046, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794144615856319094, "kind": "type", "text": "/exit"}
+{"t_ns": 1794144615874824370, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794144616874953783, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794144616896128500, "kind": "enter"}
+{"t_ns": 1794144616913930973, "kind": "sleep_begin", "seconds": 4.0}
+{"t_ns": 1794144620914056176, "kind": "sleep_end", "seconds": 4.0}
+{"t_ns": 1794144620936881135, "kind": "step", "label": "s14-resume-fork-exit", "files": 8}
+{"t_ns": 1794144635198402109, "kind": "start", "args": "--model local/LOCAL --advisor --approval-mode always-ask --resume 01a1bb48-34eb"}
+{"t_ns": 1794144635217154327, "kind": "sleep_begin", "seconds": 6.0}
+{"t_ns": 1794144641217858955, "kind": "sleep_end", "seconds": 6.0}
+{"t_ns": 1794144641251520760, "kind": "type", "text": "Use the bash tool to run: sleep 2; echo approved . Then reply DONE."}
+{"t_ns": 1794144641282442900, "kind": "enter"}
+{"t_ns": 1794144641316683882, "kind": "sleep_begin", "seconds": 8.0}
+{"t_ns": 1794144649316858938, "kind": "sleep_end", "seconds": 8.0}
+{"t_ns": 1794144653609439584, "kind": "wait", "regex": "Allow tool: bash", "after_s": 0.003}
+{"t_ns": 1794144653639460732, "kind": "sleep_begin", "seconds": 10.0}
+{"t_ns": 1794144663639620566, "kind": "sleep_end", "seconds": 10.0}
+{"t_ns": 1794144663661754806, "kind": "key", "keys": ["Enter"]}
+{"t_ns": 1794144663680436770, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144666680575770, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144668635097809, "kind": "wait", "regex": "\\n \u03c0 > ", "after_s": 1.933}
+{"t_ns": 1794144675488604741, "kind": "step", "label": "s15-approval", "files": 8}
+{"t_ns": 1794144675509982465, "kind": "type", "text": "/exit"}
+{"t_ns": 1794144675529200283, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794144676529314956, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794144676552022040, "kind": "enter"}
+{"t_ns": 1794144676570432515, "kind": "sleep_begin", "seconds": 4.0}
+{"t_ns": 1794144680570549226, "kind": "sleep_end", "seconds": 4.0}
+{"t_ns": 1794144680593602401, "kind": "step", "label": "s16-exit", "files": 8}

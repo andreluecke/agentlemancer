@@ -1,0 +1,6 @@
+??           1 launchd          /sbin/launchd
+??       27954 2.1.226          claude bg-pty-host --bg-pty-host /tmp/cc-daemon-501/0ebe85cb/spare/9d3a5504.pty.sock 200 50 -- /Users/u/.local/share/claude/versions/2.1.226 --bg-spare /tmp/cc-daemon-501/0ebe85cb/spare/9d3a5504.claim.sock
+??       56480 2.1.224          /Users/u/.local/share/claude/versions/2.1.224 --session-id be5f7a9e-91ed-4916-acda-a92dcebbb9b8 --resume /Users/u/.claude/projects/x/c45ceecc.jsonl
+ttys011  11680 zsh              -zsh
+ttys011  11934 claude           claude
+??       84923 Claude           /Applications/Claude.app/Contents/MacOS/Claude

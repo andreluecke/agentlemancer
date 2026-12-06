@@ -1,0 +1,14 @@
+# The build context should be the source tree only. Without this, a local build from a checkout
+# that holds a `target/` (e.g. a shared CARGO_TARGET_DIR here) ships gigabytes of build artifacts
+# as context — measured 13.77 GB, slow and memory-heavy. CI uses a clean checkout so it never hit
+# this, but a local `docker build .` did.
+target/
+.git/
+**/*.rlib
+**/*.rmeta
+.DS_Store
+# The maintainers' local working directories, ignored by `.gitignore` and never part of the source.
+.topo/
+.agents/
+.claude/settings.local.json
+.claude/skills/

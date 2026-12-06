@@ -1,0 +1,262 @@
+# The Finder: facet registry, query line, completion.
+#
+# ┌─────────────────────────────────────────────────────────────────────────────────────┐
+# │ PARTLY IMPLEMENTED — Finder v2a landed 2026-08-15 (`ADR-0016`), v2c 2026-08-22       │
+# │ (`ADR-0018`).                                                                       │
+# │                                                                                     │
+# │ IMPLEMENTED: `[finder.filter]`, the facet registry, `[finder.rank]`,                 │
+# │ `[finder.rank_tiebreak]`, `[finder.syntax]`, `[finder.keys]`, `[finder.sort]`,       │
+# │ `[finder.count]`, and — as corrected in place below — `[finder.complete]`. Those     │
+# │ are description as well as design.                                                  │
+# │                                                                                     │
+# │ NOT IMPLEMENTED, and never promised: `[finder.query]` — the query line neither       │
+# │ wraps nor scrolls; it is one line, truncated at the pane edge, so `overflow`,        │
+# │ `wrap_at`, `continuation`, `max_lines`, `scrolled_marker` and `long_token` all       │
+# │ describe a line-editor nobody has written. An earlier version of this banner listed  │
+# │ the table among the implemented ones, which was simply false. **There is therefore   │
+# │ no caret**, which is what `[finder.complete]`'s "after the caret" resolves to: the   │
+# │ end of the line, the only place there is.                                            │
+# └─────────────────────────────────────────────────────────────────────────────────────┘
+#
+# Provenance: Claude Design handover 2026-08-12, imported as-is per ADR-0014 (R-finder-deferred),
+# reformatted only where the original was not parseable TOML (the `[[finder.rank]]` rows put a
+# table header and its keys on one line). **No value was changed on import.** Values *have* since
+# been changed, by decision and each dated in place: the `in:` facet was dropped (2026-08-15,
+# `ADR-0016`), the `crypt` facet's `source` went from `live` to `catalog` (2026-08-15), and the
+# stale notes below were corrected against the code as it now stands. Every such edit is marked;
+# an unmarked value is still the handover's own.
+#
+# **Where it does not fit today's Finder**, measured against the code (`agentlemancer_ui::catalog`,
+# `agentlemancer_ui::render`), so that Finder v2 starts from facts rather than re-discovering them:
+#
+#   1. RESOLVED 2026-08-15 (`ADR-0016`). `FinderCard` now carries `folder`, `crypt_title`,
+#      `branch`, `repo`, `badges`, `folder_missing` and `hit` beside its original six, so every
+#      facet and every rank row below has a source. `branch` is free for a Raised row and honestly
+#      `None` for every other; `repo` comes from a budgeted probe or from the Crypt a Raised row
+#      sits in.
+#   2. CORRECTED 2026-08-15. `FinderBadge` has **three** variants (Raised, Buried, Superseded) —
+#      the note said two, which was already stale when it was written (ADR-0012 added the third).
+#      The `badge` facet keeps all eight values and each matches **only rows that honestly carry
+#      it**; six of the eight are reachable on a Raised row only, which
+#      `BadgeFacet::only_on_raised_rows` states from the registry's own side rather than leaving a
+#      user to infer it from empty results.
+#   3. STILL TRUE, and now the design. `st:dead` can never match a **buried** entry: a buried
+#      Session's state is short-circuited to `Unknown` structurally (a buried Card has no live
+#      evidence, and guessing Dead would be a claim). `st:unknown` is therefore how a buried
+#      Session is found, and the facet never claims knowledge agentlemancer does not have.
+#   4. RESOLVED 2026-08-15 by **dropping the `in` facet** (see the registry below).
+#   5. RESOLVED 2026-08-15 (`ADR-0016`). `enter` is state-dependent in the Finder: Jump on a
+#      Raised row, Raise-and-stay-open on any other. ADR-0005 carries a dated note scoping
+#      "enter is Jump and only Jump" to the sidebar.
+#   6. RESOLVED 2026-08-15 by **re-taking the decision**: `crypt` is now `source = "catalog"`.
+#      A Crypt title is a pure function of a folder, so every Session in the Catalog has one
+#      whether or not it has a Card. Completion values may still come from what is on screen; a
+#      *typed* value matches the whole Catalog.
+
+[finder.query]
+overflow        = "wrap"
+wrap_at         = "token boundary"   # never inside "st:dead"
+continuation    = 2                  # indent, aligning under the "> " prompt
+max_lines       = 3                  # then the block scrolls, caret line kept
+scrolled_marker = "↑"                # replaces "> ", text.dim
+long_token      = "break with …"     # only for a token wider than the pane
+
+[finder.filter]
+combine_across_keys = "AND"    # st:waiting h:cc -> both
+combine_within_key  = "OR"     # h:cc h:oc -> either
+negate              = "-"      # -st:dead, on any facet
+free_text           = "AND"    # free words narrow whatever is left
+unknown_key         = "text"   # never an error, never a filter
+partial_value       = "prefix" # st:wai matches waiting
+# 2026-08-15 (`ADR-0016`): a registered key with a value nothing answers to is *invalid*, matching
+# no row and drawn in `role.danger` — the same answer for `state`, `harness` and `badge` alike.
+# `crypt` is open-valued and can never be invalid.
+impossible_value    = "matches nothing"
+# 2026-08-15: an empty value (a key whose colon has just been typed) constrains **nothing**,
+# **negated or not** — not "every value of that key", which for `badge` would silently drop every
+# row wearing no badge, and not "exclude everything" for `-b:`, which would empty the list on the
+# keystroke before the user says what to exclude. An unfinished term is not an instruction, and
+# that reason does not care about the sign. `age:` is the single exception and reads as the widest
+# span, which still drops undated rows.
+empty_value         = "no constraint, negated or not"
+case                = "fold"   # both sides; drawn as typed
+count_line          = "n of m" # m is the scope before filters
+
+# Audited against the code and implemented 2026-08-22 (`ADR-0018`), which records all twelve
+# measured gaps and the ruling on each. Every edit below is marked; an unmarked value is the
+# handover's own and shipped as written.
+[finder.complete]
+# 2026-08-22: "after the caret" resolves to "at the end of the line", because there is no caret —
+# see the banner above. `text.dim` is `[finder.syntax]`'s own `ghost` row, drawn through the Wave A
+# role. The ghost is **drawn and never inserted**: only `tab`/`right` put it into the query, which
+# is what makes "a suggestion cannot reorder the rows" structural rather than a promise.
+#
+# "advisory" reaches the palette too (`ADR-0018`, A13): a ghost **never recolours the text it
+# completes**. With `st` typed and `ate:` ghosted, the `st` still draws as the free text it
+# currently is — `tokenize` mirrors `Query::parse`, so colouring it as a facet key would have the
+# query line claim a filter that is not running.
+ghost        = "text.dim, after the caret, advisory"
+accept       = ["tab", "right"]      # and nothing else
+enter        = "acts on the selected Card, never accepts a ghost"
+# REJECTED 2026-08-22 (`ADR-0018`). It also contradicted `accept` one line above: `tab` cannot both
+# take the ghost and step past it. Cycling needs a candidate ring, a selected index and an
+# on-screen count — a user cycling through candidates they cannot see is guessing at a set — and a
+# forty-cell title row already carrying `find`, `12 of 340`, `match` and `✕` has no room for one.
+# What replaced it is the readline rule: the ghost is the **longest common prefix** of every
+# surviving candidate, so it suggests exactly as far as the registry is certain and then stops.
+# `shift-tab` (`KeyCode::BackTab`) is bound to nothing. Its accepted cost: `b:s` teaches nothing,
+# because `shadowrealm` and `superseded` agree on nothing past the `s` already typed.
+# cycle      = "tab past the ghost; shift-tab back"
+keys         = true                  # "st" ghosts "ate:"
+# 2026-08-22: **values complete too**, for the three closed-value keys. `crypt` and `age` have no
+# closed set and ghost nothing — the `crypt` facet's own note below offers "what is on screen",
+# which was refused: a screen-derived candidate set is exactly the on-screen-only answer `ADR-0016`
+# would not build a facet on, and it would make completion depend on a view. Re-enterable the day a
+# *Catalog*-derived set of Crypt titles exists.
+values       = ["closed-value keys only"]
+# Read as "nothing ever rewrites `st:` into `state:`" — not as a ban on `st` ghosting `ate:`, which
+# is the worked example on the `keys` line above. 2026-08-22: aliases are additionally **not ghost
+# candidates at all**, because a ghost is a suffix and `rep` is not a prefix of `crypt`; a hint line
+# still honours every alias, because a hint *names* a key rather than extending a string.
+expand_alias = false                 # you typed the short form on purpose
+# 2026-08-22: implemented as a **replacement** for the key line, under one stated precedence —
+# picker > armed > hint > key line. While armed or picking, the key line is carrying news (what
+# `enter` and `esc` now do) and a list of values is not news. The values themselves are drawn
+# **untranslated** in both vocabularies: they are the query language, not prose about it. The two
+# open-valued keys have nothing to list and get a whole sentence per vocabulary instead
+# (`Phrase::FinderHintAge`, `Phrase::FinderHintCrypt`). `badge`'s eight values do not fit in forty
+# cells and are truncated like every other line.
+hint_line    = "while the caret sits after a key: with no value yet"
+# 2026-08-22: the ghost is **not** an escape layer. It is a pure function of the query text, so
+# there is nothing to arm and nothing to dismiss; `escape_layer` (`ADR-0017`) is untouched. And
+# accepting **cannot refuse**: `tab` with no ghost is `Ignored`, never a shake — there was no offer
+# to decline, and a key that nudged the list every time it found nothing to do would fire on most
+# of the time a Finder is open.
+escape_layer = false
+refuses      = false
+
+# --- facets ---------------------------------------------------------------
+# Adding a filter is adding a table. Aliases are unique across the whole registry, checked at
+# startup: a collision is a load error, not a race.
+
+[[finder.facet]]
+key = "state"
+aliases = ["st", "s"]
+values = ["waiting", "done", "busy", "idle", "dead", "unknown"]
+source = "fixed"
+matches = "the Card's state"
+
+[[finder.facet]]
+key = "harness"
+aliases = ["h"]
+values = ["cc", "oc", "om"]
+source = "core"          # every harness the core registers, verbatim
+matches = "the harness the Session runs inside"
+
+[[finder.facet]]
+key = "age"
+aliases = ["a"]
+values = ["<1h", ">3d", "2w"]
+source = "operators"     # the ops complete; the span is typed
+matches = "time since activity"
+# 2026-08-15 (`ADR-0016`): a **bare** span means `<` — `a:2w` is `a:<2w`, "touched in the last two
+# weeks". The handover listed `2w` among the values without saying which half of the line it kept.
+# A row with no age at all matches no age term, positive or negated: an unknown age is not
+# evidence for either side of a span.
+bare_operator = "<"
+
+[[finder.facet]]
+key = "crypt"
+aliases = ["c", "repo"]
+values = []
+# 2026-08-15 (`ADR-0016`): was `source = "live"`. A Crypt title is a pure function of a folder, so
+# a typed value matches the whole Catalog; completion may still offer what is on screen.
+source = "catalog"
+matches = "the Crypt it sits in"
+
+[[finder.facet]]
+key = "badge"
+aliases = ["b"]
+values = ["shadowrealm", "detached", "contested", "superseded",
+          "buried", "raised", "worktree", "lineage"]
+source = "fixed"
+matches = "any badge it honestly wears"
+# 2026-08-15 (`ADR-0016`): six of these eight — shadowrealm, detached, contested, raised, worktree,
+# lineage — are facts about a Card, and are therefore `false` on every Catalog-only row. Not
+# because such a row has no pane, but because agentlemancer has established nothing about one.
+# `buried` and `superseded` are the two the Catalog itself knows.
+
+# DROPPED 2026-08-15 (`ADR-0016`). The `in` facet was:
+#
+#     key = "in"; aliases = []; values = ["title"]; source = "fixed"
+#     matches = "which text field free words are matched on"
+#
+# It is gone, not disabled. Free text already spans the title, the folder and the user's alias, so
+# `in:title` *narrowed* a match that was never widened, and its only future value — `body` — needs
+# a full-text index that does not exist. It re-enters the registry the day one does, and this
+# comment is the record of what it was so that re-entry is an edit rather than a rediscovery.
+
+# --- ranking --------------------------------------------------------------
+# Highest weight wins. Substring only — a dropped-character match cannot be highlighted honestly,
+# and an unexplainable hit costs more trust than the miss it saved. When the hit is not on the
+# title, line 2 names the field.
+
+[finder.rank]
+weights = [
+  { weight = 400, on = "title",  kind = "prefix" },
+  { weight = 300, on = "title",  kind = "word_start" },
+  { weight = 200, on = "title",  kind = "substring" },
+  { weight = 120, on = "branch", kind = "substring" },
+  { weight =  80, on = "repo",   kind = "substring" },
+  # { weight = 40, on = "body",  kind = "substring" },   # full-text, later
+]
+
+[finder.rank_tiebreak]
+order = ["recent_activity", "title_asc"]
+
+# --- syntax highlighting --------------------------------------------------
+[finder.syntax]
+facet_key     = "role.facet"
+negation      = "text.dim"
+state_value   = "state.<that state>"   # the filter and its results agree by construction
+harness_value = "text.secondary"
+crypt_value   = "text.secondary"
+other_value   = "text.primary"
+invalid_value = "role.danger"          # a registered key with an impossible value
+free_text     = "text.primary"
+ghost         = "text.dim"
+
+# --- keys -----------------------------------------------------------------
+[finder.keys]
+enter_raised    = "jump"     # key line reads "enter jump"
+enter_unraised  = "raise"    # key line reads "enter raise"
+enter_buried    = "raise"
+enter_closes    = false      # raise several in a row; esc is the way out
+up_down         = "move selection"
+backspace_token = "deletes a whole facet token when the caret follows one"
+backspace_widen = "on an empty scoped query, drops the scope, stays open"
+esc             = "close, from any state"
+ctrl_o          = "every fact of the selected row"   # the info overlay; esc returns to this Finder (Arc 16, Q4 a)
+
+# The verb is computed from the Card under the cursor and printed before it is pressed: a Finder
+# that always said "raise" would offer to raise a Session that already has a Card.
+# Implemented 2026-08-15 as `Phrase::FinderKeys` / `Phrase::FinderKeysRaised` (and their scoped
+# pair) — two whole strings per vocabulary, never one string with a word swapped (`ADR-0015`).
+
+# --- sort -----------------------------------------------------------------
+# Added 2026-08-15 (`ADR-0016`); not in the handover, which designed no sort at all.
+[finder.sort]
+states  = ["match", "age"]   # two, and no third
+default = "match"
+reset   = "on every open"    # a sticky sort is invisible state
+toggle  = "ctrl-s"
+drawn   = "title row, right of the count, dim, clickable"
+offered = "only with free text"   # nothing to be relevant to, nothing to choose between
+
+# --- the count line -------------------------------------------------------
+# Added 2026-08-15 (`ADR-0016`).
+[finder.count]
+form  = "n of m"
+scope = "before filters"     # m is what the scope holds, never what the query left
+style = "text.dim"
+place = "title row, left of the sort indicator and the close button"

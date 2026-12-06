@@ -1,0 +1,20 @@
+name: Feature or change
+description: Propose a new key, state, configuration field or behaviour.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The situation and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help?
+      description: If it changes a decision recorded in docs/adr/, name the ADR.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What else did you consider?

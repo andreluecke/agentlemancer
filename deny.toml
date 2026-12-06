@@ -1,0 +1,40 @@
+# What this file is scanned against.
+#
+# `targets` names the platforms agentlemancer is built for; `all-features = false` matches how it is
+# actually compiled. Both are deliberate narrowings, made when ratatui 0.30 brought its
+# alternate backends (`termina`, `termwiz`) into `Cargo.lock` as optional dependencies. Those add
+# 78 crates that never compile here, and a lockfile-wide scan would let an advisory against code
+# we do not build turn the blocking gate red. A gate that fires on something we cannot ship a fix
+# for teaches people to ignore it, so this gate looks at the build graph.
+#
+# `cargo audit` still reads the whole lockfile and is deliberately left that way: it runs
+# non-blocking (CI "Report dependency advisories"), so the wider view informs without gating.
+[graph]
+targets = [
+  "x86_64-unknown-linux-gnu",
+  "aarch64-apple-darwin",
+  "x86_64-apple-darwin",
+]
+all-features = false
+
+[advisories]
+unmaintained = "all"
+unsound = "all"
+# Empty, and meant to stay that way. Three advisories (RUSTSEC-2024-0436 `paste`,
+# RUSTSEC-2026-0002 and RUSTSEC-2026-0253 `lru`) were once accepted with a 2026-10-13 expiry and
+# an executable gate that would fail at the deadline; the ratatui 0.29 → 0.30.2 upgrade discharged
+# all three by dropping `paste` entirely and moving `lru` to 0.18.4, past both patched floors.
+ignore = []
+
+[licenses]
+allow = ["Apache-2.0", "MIT", "ISC", "Unicode-3.0", "CC0-1.0", "Zlib"]
+
+[licenses.private]
+ignore = false
+
+# Every dependency comes from crates.io. A git dependency or another registry is refused, so a
+# source change is a reviewed edit of this file, never a side effect of a manifest change.
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

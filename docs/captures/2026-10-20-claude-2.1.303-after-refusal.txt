@@ -1,0 +1,63 @@
+# Claude Code 2.1.303 after Esc on that dialog (D7 run 1) — verbatim capture
+#
+# captured   2026-10-20, private wezterm-mux-server 20260917-114457-b09b56c2 under bwrap,
+#            `wezterm cli get-text` (plain), sandbox HOME
+# claude     Claude Code v2.1.303, model LOCAL (vLLM), medium effort, manual permission mode,
+#            cwd /tmp/D7DeniedPermission/sb/work (sandbox)
+# pane title "✳ Claude Code" (the title cannot tell a dialog from a free prompt)
+#
+# No hook fired after Esc (all 33 recorded). The transcript ends with the refusal marker and
+# `turn_duration`; the shipped manifest picks `live_prompt_box` (IDLE).
+#
+# Everything below this line is the capture, byte for byte.
+# ---------------------------------------------------------------------------
+
+ ▐▛███▛█   Claude Code v2.1.303
+▝▜██████▀  LOCAL with medium effort · API Usage Billing
+ ▝▝   ▝▝   /tmp/D7DeniedPermission/sb/work
+
+⚠ Model "LOCAL" isn't recognized · context assumed to be 200k tokens · update Claude Code, or see the docs
+
+❯ Use the Bash tool to run exactly this one command and nothing else: touch d7-marker.txt                                                                       
+                                                                                                                                                                
+● API Error: 400 Unexpected reasoning effort high. Supported types are xhigh (default), medium, and low.
+                                                                                                                                                                
+✻ Sautéed for 0s · done 6:52 PM                                                                                                                                 
+
+❯ /effort medium                                                                                                                                                
+  ⎿  Set effort level to medium (saved as your default for new sessions): Balanced approach with standard implementation and testing                            
+
+❯ Use the Bash tool to run exactly this one command and nothing else: touch d7-marker.txt                                                                       
+
+  Thought for 7s, ran 1 shell command 
+  ⎿  Interrupted · What should Claude do instead?
+                                                                                                                                                                
+✻ Worked for 8s · done 6:53 PM
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+
+
+
+
+
+
+
+
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯                                                                                                                                                               
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts                                                                                                                            

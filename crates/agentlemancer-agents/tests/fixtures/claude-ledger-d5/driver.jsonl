@@ -1,0 +1,429 @@
+{"t_ns": 1794143629412814460, "kind": "start", "shape": "workflow", "settings": "settings-full.json", "env_extra": null, "args": "--permission-mode default"}
+{"t_ns": 1794143629738056929, "kind": "wait", "regex": "\u276f", "after_s": 0.307}
+{"t_ns": 1794143629760701465, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794143632760830932, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794143636786179712, "kind": "step", "label": "w00_started", "files": 0}
+{"t_ns": 1794143636806020943, "kind": "type", "text": "Run the saved workflow named arc21-sleep: call the Workflow tool with name \"arc21-sleep\" and nothing else. Do not run any other tool. After launching it, just say LAUNCHED."}
+{"t_ns": 1794143636826085861, "kind": "enter"}
+{"t_ns": 1794143636844122082, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794143638844245736, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794143638866783027, "kind": "wait", "regex": "LAUNCHED|Workflow|rror", "after_s": 0.002}
+{"t_ns": 1794143638884987511, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794143643885117047, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794143647252113243, "kind": "sleep_begin", "seconds": 15.0}
+{"t_ns": 1794143662252254044, "kind": "sleep_end", "seconds": 15.0}
+{"t_ns": 1794143667028017998, "kind": "step", "label": "w01_workflow_launched", "files": 4}
+{"t_ns": 1794143667047582179, "kind": "type", "text": "Reply with the single word PONG and nothing else."}
+{"t_ns": 1794143667068416847, "kind": "enter"}
+{"t_ns": 1794143669225262295, "kind": "wait", "regex": "PONG\\s*\\n(.|\\n)*\u276f", "after_s": 2.137}
+{"t_ns": 1794143669244408528, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794143671244533412, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794143671265825855, "kind": "step", "label": "w02_human_turn_while_pending", "files": 4}
+{"t_ns": 1794143675308750018, "kind": "type", "text": "Reply with the single word PING and nothing else."}
+{"t_ns": 1794143675330049855, "kind": "enter"}
+{"t_ns": 1794143735384982002, "kind": "wait_timeout", "regex": "PING\\s*\\n(.|\\n)*\u276f"}
+{"t_ns": 1794143735411989584, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794143737412122290, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794143737436145482, "kind": "step", "label": "w03_second_human_turn_while_pending", "files": 4}
+{"t_ns": 1794143737456573702, "kind": "wait", "regex": "arc21-sleep.*(complete|finished|done)|workflow.*(complete|finished)", "after_s": 0.002}
+{"t_ns": 1794143737475416996, "kind": "sleep_begin", "seconds": 20.0}
+{"t_ns": 1794143757475547874, "kind": "sleep_end", "seconds": 20.0}
+{"t_ns": 1794143769382201540, "kind": "key", "keys": ["1"]}
+{"t_ns": 1794143769402641283, "kind": "sleep_begin", "seconds": 30.0}
+{"t_ns": 1794143799402779501, "kind": "sleep_end", "seconds": 30.0}
+{"t_ns": 1794143803023680128, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794143803041474578, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794143806041601645, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794143806063773919, "kind": "step", "label": "w04_notification_turn_closed", "files": 4}
+{"t_ns": 1794143837670531505, "kind": "type", "text": "Run the saved workflow arc21-sleep once more: call the Workflow tool with name \"arc21-sleep\" and nothing else. Do not investigate anything. After launching it, just say LAUNCHED2."}
+{"t_ns": 1794143837689506049, "kind": "enter"}
+{"t_ns": 1794143848823849025, "kind": "wait", "regex": "\u25cf LAUNCHED2", "after_s": 11.114}
+{"t_ns": 1794143848848200482, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794143848866460089, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794143850866599527, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794143850888933099, "kind": "step", "label": "w05_second_workflow_launched", "files": 7}
+{"t_ns": 1794143854063355236, "kind": "type", "text": "Reply with the single word PONG2 and nothing else."}
+{"t_ns": 1794143854082435120, "kind": "enter"}
+{"t_ns": 1794143857765621239, "kind": "wait", "regex": "\u25cf PONG2", "after_s": 3.665}
+{"t_ns": 1794143857788085018, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794143857807002383, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794143858807136714, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794143858828369634, "kind": "step", "label": "w06_human_turn_while_pending", "files": 7}
+{"t_ns": 1794143861909703559, "kind": "sleep_begin", "seconds": 8.0}
+{"t_ns": 1794143869909833566, "kind": "sleep_end", "seconds": 8.0}
+{"t_ns": 1794143869990308937, "kind": "type", "text": "Reply with the single word PING2 and nothing else."}
+{"t_ns": 1794143870021497236, "kind": "enter"}
+{"t_ns": 1794143874508990369, "kind": "wait", "regex": "\u25cf PING2", "after_s": 4.459}
+{"t_ns": 1794143874550477346, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.003}
+{"t_ns": 1794143874581184307, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794143875581368420, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794143875610978756, "kind": "step", "label": "w07_second_human_turn_while_pending", "files": 7}
+{"t_ns": 1794144030562593863, "kind": "wait_timeout", "regex": "Dynamic workflow \"One agent runs sleep 60[^\\n]*completed"}
+{"t_ns": 1794144030590542262, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144033590692237, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144069017018763, "kind": "key", "keys": ["1"]}
+{"t_ns": 1794144069092601634, "kind": "waitgone", "regex": "esc to interrupt|Do you want to proceed", "after_s": 35.475}
+{"t_ns": 1794144069113386827, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144072113522136, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144072135084694, "kind": "step", "label": "w08_notification_turn_closed", "files": 7}
+{"t_ns": 1794144356965159876, "kind": "wait_timeout", "regex": "Dynamic workflow \"One agent runs sleep 60[^\\n]*(completed|failed)"}
+{"t_ns": 1794144357000495258, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144360000647775, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144360035369245, "kind": "waitgone", "regex": "esc to interrupt|Do you want to proceed", "after_s": 0.002}
+{"t_ns": 1794144360062448373, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144363062598836, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144363092635534, "kind": "step", "label": "w09_notification_turn_closed", "files": 7}
+{"t_ns": 1794144368842173728, "kind": "type", "text": "Reply with the single word AFTER and nothing else."}
+{"t_ns": 1794144368873962054, "kind": "enter"}
+{"t_ns": 1794144372494573708, "kind": "wait", "regex": "\u25cf AFTER", "after_s": 3.593}
+{"t_ns": 1794144372529885004, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.003}
+{"t_ns": 1794144372561233670, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794144374561445955, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794144374595182002, "kind": "step", "label": "w10_ordinary_turn_after", "files": 7}
+{"t_ns": 1794144374625590551, "kind": "type", "text": "/exit"}
+{"t_ns": 1794144374653707932, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794144375653865838, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794144375680814888, "kind": "enter"}
+{"t_ns": 1794144375705086812, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794144380705244797, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794144380728751819, "kind": "step", "label": "w11_exit", "files": 7}
+{"t_ns": 1794144380748509979, "kind": "stop"}
+{"t_ns": 1794144395431912143, "kind": "start", "shape": "swarm", "settings": "settings-full.json", "env_extra": "env-swarm.sh", "args": "--permission-mode default --teammate-mode in-process"}
+{"t_ns": 1794144395761897748, "kind": "wait", "regex": "\u276f", "after_s": 0.308}
+{"t_ns": 1794144395783648727, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144398783782624, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144398804882327, "kind": "step", "label": "s00_started", "files": 7}
+{"t_ns": 1794144404007751849, "kind": "type", "text": "Spawn exactly one teammate: call the Agent tool once with name \"sleeper\" and this prompt: \"Call the Bash tool once with the command sleep 30 (foreground). When it has finished, tell the lead DONE.\" Do nothing else yourself. After spawning, reply with the single word SPAWNED."}
+{"t_ns": 1794144404027933599, "kind": "enter"}
+{"t_ns": 1794144419330994467, "kind": "wait", "regex": "\u25cf SPAWNED", "after_s": 15.281}
+{"t_ns": 1794144419354813996, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.001}
+{"t_ns": 1794144419375533965, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794144421375680630, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794144421400556589, "kind": "step", "label": "s01_teammate_spawned", "files": 10}
+{"t_ns": 1794144427435039897, "kind": "type", "text": "Reply with the single word PONG and nothing else."}
+{"t_ns": 1794144427454756048, "kind": "enter"}
+{"t_ns": 1794144431040899578, "kind": "wait", "regex": "\u25cf PONG", "after_s": 3.568}
+{"t_ns": 1794144431064202060, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794144431083232499, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794144433083376719, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794144433105502994, "kind": "step", "label": "s02_human_turn_while_teammate_running", "files": 10}
+{"t_ns": 1794144437368545726, "kind": "sleep_begin", "seconds": 40.0}
+{"t_ns": 1794144477368694669, "kind": "sleep_end", "seconds": 40.0}
+{"t_ns": 1794144521968406691, "kind": "type", "text": "Reply with the single word PING and nothing else."}
+{"t_ns": 1794144521990519530, "kind": "enter"}
+{"t_ns": 1794144526497108449, "kind": "wait", "regex": "\u25cf PING", "after_s": 4.486}
+{"t_ns": 1794144526518015575, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794144526539217253, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794144528539426670, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794144528561345949, "kind": "step", "label": "s03_second_human_turn_while_teammate_running", "files": 10}
+{"t_ns": 1794144538246594918, "kind": "type", "text": "Shut the teammate \"sleeper\" down now: stop its background task (task id tzd7oo2pt), for example with the TaskStop tool (load it with ToolSearch \"select:TaskStop\" if needed). Do nothing else. Then reply with the single word STOPPED."}
+{"t_ns": 1794144538266399277, "kind": "enter"}
+{"t_ns": 1794144566283020956, "kind": "wait", "regex": "\u25cf STOPPED", "after_s": 27.999}
+{"t_ns": 1794144566308414884, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794144566328860978, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144569328987112, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144569351128374, "kind": "step", "label": "s04_teammate_stopped", "files": 10}
+{"t_ns": 1794144580553177159, "kind": "type", "text": "/exit"}
+{"t_ns": 1794144580571622823, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794144581571751105, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794144581594427189, "kind": "enter"}
+{"t_ns": 1794144581617665990, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794144586617809439, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794144586640766902, "kind": "step", "label": "s05_exit", "files": 10}
+{"t_ns": 1794144586660775069, "kind": "stop"}
+{"t_ns": 1794144616439627908, "kind": "start", "shape": "detach", "settings": "settings-detach.json", "env_extra": null, "args": "--permission-mode default"}
+{"t_ns": 1794144616764768723, "kind": "wait", "regex": "\u276f", "after_s": 0.307}
+{"t_ns": 1794144616785896950, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144619786030724, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144619807584195, "kind": "step", "label": "d00_started", "files": 10}
+{"t_ns": 1794144623096985705, "kind": "type", "text": "Load the WebFetch tool with ToolSearch (query \"select:WebFetch\"), then call WebFetch once on https://127.0.0.1:8443/slow/a and tell me the secret word on that page. Use no other tools."}
+{"t_ns": 1794144623122323254, "kind": "enter"}
+{"t_ns": 1794144636905476935, "kind": "wait", "regex": "Fetch\\(", "after_s": 13.763}
+{"t_ns": 1794144636925778154, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144639925913027, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144643140213457, "kind": "type", "text": "Reply with the single word PONG and nothing else."}
+{"t_ns": 1794144643171986393, "kind": "enter"}
+{"t_ns": 1794144643202760429, "kind": "sleep_begin", "seconds": 1.5}
+{"t_ns": 1794144644702928548, "kind": "sleep_end", "seconds": 1.5}
+{"t_ns": 1794144644741965232, "kind": "key", "keys": ["C-x", "C-s"]}
+{"t_ns": 1794144650360323646, "kind": "wait", "regex": "\u25cf PONG", "after_s": 5.588}
+{"t_ns": 1794144650386609377, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794144652386765045, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794144659865096243, "kind": "step", "label": "d01_detached_and_answered", "files": 11}
+{"t_ns": 1794144659886154496, "kind": "type", "text": "Reply with the single word PING and nothing else."}
+{"t_ns": 1794144659907639045, "kind": "enter"}
+{"t_ns": 1794144661672242475, "kind": "wait", "regex": "\u25cf PING", "after_s": 1.745}
+{"t_ns": 1794144661817463074, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.106}
+{"t_ns": 1794144661846057767, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794144662846230161, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794144662872812630, "kind": "step", "label": "d02_human_turn_while_detached", "files": 11}
+{"t_ns": 1794144698161766919, "kind": "wait", "regex": "MARMALADE", "after_s": 30.139}
+{"t_ns": 1794144698691716713, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.51}
+{"t_ns": 1794144698712816317, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144701712956466, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144701735877388, "kind": "step", "label": "d03_result_turn_closed", "files": 11}
+{"t_ns": 1794144709692021898, "kind": "type", "text": "Reply with the single word AFTER and nothing else."}
+{"t_ns": 1794144709711315680, "kind": "enter"}
+{"t_ns": 1794144711153018563, "kind": "wait", "regex": "\u25cf AFTER", "after_s": 1.424}
+{"t_ns": 1794144711175685861, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794144711194880575, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794144713195039846, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794144713217959987, "kind": "step", "label": "d04_ordinary_turn_after", "files": 11}
+{"t_ns": 1794144721014707200, "kind": "type", "text": "Call WebFetch once more, on https://127.0.0.1:8443/slow/b, and tell me the secret word on that page. Use no other tools."}
+{"t_ns": 1794144721034560802, "kind": "enter"}
+{"t_ns": 1794144724510134133, "kind": "wait", "regex": "Fetch\\([^\\n]*slow/b", "after_s": 3.458}
+{"t_ns": 1794144724529792563, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794144726529911848, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794144726562574995, "kind": "type", "text": "Reply with the single word PONG2 and nothing else."}
+{"t_ns": 1794144726582627677, "kind": "enter"}
+{"t_ns": 1794144726600627076, "kind": "sleep_begin", "seconds": 1.5}
+{"t_ns": 1794144728100748894, "kind": "sleep_end", "seconds": 1.5}
+{"t_ns": 1794144728122652152, "kind": "key", "keys": ["C-x", "C-s"]}
+{"t_ns": 1794144729776783401, "kind": "wait", "regex": "\u25cf PONG2", "after_s": 1.635}
+{"t_ns": 1794144729798448294, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794144729816454707, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794144731816582016, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794144731838077185, "kind": "step", "label": "d05_second_detach_answered", "files": 11}
+{"t_ns": 1794144735450926697, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794144738451063738, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794144738473180935, "kind": "key", "keys": ["Escape"]}
+{"t_ns": 1794144738491735635, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794144743491877841, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794144743513603981, "kind": "step", "label": "d06_escape_stops_detached_call", "files": 11}
+{"t_ns": 1794144747904093062, "kind": "sleep_begin", "seconds": 40.0}
+{"t_ns": 1794144787904497550, "kind": "sleep_end", "seconds": 40.0}
+{"t_ns": 1794144792534838648, "kind": "type", "text": "Reply with the single word AFTER2 and nothing else."}
+{"t_ns": 1794144792566898842, "kind": "enter"}
+{"t_ns": 1794144795493997102, "kind": "wait", "regex": "\u25cf AFTER2", "after_s": 2.895}
+{"t_ns": 1794144795529386757, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.003}
+{"t_ns": 1794144795557337911, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794144797557517026, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794144797582434844, "kind": "step", "label": "d07_ordinary_turn_after", "files": 11}
+{"t_ns": 1794144797605184671, "kind": "type", "text": "/exit"}
+{"t_ns": 1794144797629167712, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794144798629323331, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794144798660166350, "kind": "enter"}
+{"t_ns": 1794144798686625312, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794144803686796347, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794144803720369683, "kind": "step", "label": "d08_exit", "files": 11}
+{"t_ns": 1794144803751411782, "kind": "stop"}
+{"t_ns": 1794145236126952611, "kind": "start", "shape": "gate-a", "settings": "settings-gate-a.json", "env_extra": null, "args": "--permission-mode default"}
+{"t_ns": 1794145236565198893, "kind": "wait", "regex": "\u276f", "after_s": 0.413}
+{"t_ns": 1794145236593348435, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794145239593507577, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794145239618355150, "kind": "step", "label": "ga00_started", "files": 11}
+{"t_ns": 1794145239642102452, "kind": "type", "text": "Load the WebFetch tool with ToolSearch (query \"select:WebFetch\"), then call WebFetch once on https://127.0.0.1:8443/slow/gate-a and tell me the secret word on that page. Use no other tools."}
+{"t_ns": 1794145239665920549, "kind": "enter"}
+{"t_ns": 1794145254592125005, "kind": "wait", "regex": "Fetch\\(", "after_s": 14.904}
+{"t_ns": 1794145254611856573, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794145256611988557, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794145256635052002, "kind": "step", "label": "ga01_fetch_loading", "files": 12}
+{"t_ns": 1794145256654762922, "kind": "type", "text": "Reply with the single word PONG and nothing else."}
+{"t_ns": 1794145256673792048, "kind": "enter"}
+{"t_ns": 1794145256694442142, "kind": "sleep_begin", "seconds": 1.5}
+{"t_ns": 1794145258194585279, "kind": "sleep_end", "seconds": 1.5}
+{"t_ns": 1794145258219108424, "kind": "key", "keys": ["C-x", "C-s"]}
+{"t_ns": 1794145258240398440, "kind": "sleep_begin", "seconds": 10.0}
+{"t_ns": 1794145268240582750, "kind": "sleep_end", "seconds": 10.0}
+{"t_ns": 1794145268265505357, "kind": "step", "label": "ga02_send_now_plus_10s", "files": 12}
+{"t_ns": 1794145268306345996, "kind": "sleep_begin", "seconds": 45.0}
+{"t_ns": 1794145313306489640, "kind": "sleep_end", "seconds": 45.0}
+{"t_ns": 1794145313330605166, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794145313348859472, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794145316348985319, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794145316370996744, "kind": "step", "label": "ga03_after_hold", "files": 12}
+{"t_ns": 1794145316409692055, "kind": "type", "text": "/exit"}
+{"t_ns": 1794145316427633183, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794145317427762766, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794145317453025052, "kind": "enter"}
+{"t_ns": 1794145317471483098, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794145322471611700, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794145322494241717, "kind": "step", "label": "ga04_exit", "files": 12}
+{"t_ns": 1794145322513638697, "kind": "stop"}
+{"t_ns": 1794145325086452073, "kind": "start", "shape": "gate-b", "settings": "settings-gate-b.json", "env_extra": null, "args": "--permission-mode default"}
+{"t_ns": 1794145325414249550, "kind": "wait", "regex": "\u276f", "after_s": 0.307}
+{"t_ns": 1794145325435203805, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794145328435318611, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794145328457451588, "kind": "step", "label": "gb00_started", "files": 12}
+{"t_ns": 1794145328478272728, "kind": "type", "text": "Load the WebFetch tool with ToolSearch (query \"select:WebFetch\"), then call WebFetch once on https://127.0.0.1:8443/slow/gate-b and tell me the secret word on that page. Use no other tools."}
+{"t_ns": 1794145328498632488, "kind": "enter"}
+{"t_ns": 1794145337997822685, "kind": "wait", "regex": "Fetch\\(", "after_s": 9.479}
+{"t_ns": 1794145338017844629, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794145340017995227, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794145340045875716, "kind": "step", "label": "gb01_fetch_loading", "files": 13}
+{"t_ns": 1794145340069689254, "kind": "type", "text": "Reply with the single word PONG and nothing else."}
+{"t_ns": 1794145340094917635, "kind": "enter"}
+{"t_ns": 1794145340115020693, "kind": "sleep_begin", "seconds": 1.5}
+{"t_ns": 1794145341615164451, "kind": "sleep_end", "seconds": 1.5}
+{"t_ns": 1794145341637138845, "kind": "key", "keys": ["C-x", "C-s"]}
+{"t_ns": 1794145341657203891, "kind": "sleep_begin", "seconds": 10.0}
+{"t_ns": 1794145351657362306, "kind": "sleep_end", "seconds": 10.0}
+{"t_ns": 1794145351683636395, "kind": "step", "label": "gb02_send_now_plus_10s", "files": 13}
+{"t_ns": 1794145351721555293, "kind": "sleep_begin", "seconds": 45.0}
+{"t_ns": 1794145396721682539, "kind": "sleep_end", "seconds": 45.0}
+{"t_ns": 1794145396743585767, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794145396762488342, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794145399762620059, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794145399784123232, "kind": "step", "label": "gb03_after_hold", "files": 13}
+{"t_ns": 1794145399826509415, "kind": "type", "text": "/exit"}
+{"t_ns": 1794145399851232331, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794145400851388825, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794145400872657651, "kind": "enter"}
+{"t_ns": 1794145400891253199, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794145405891555630, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794145405916268758, "kind": "step", "label": "gb04_exit", "files": 13}
+{"t_ns": 1794145405937486296, "kind": "stop"}
+{"t_ns": 1794145409740862947, "kind": "start", "shape": "gate-c", "settings": "settings-gate-c.json", "env_extra": null, "args": "--permission-mode default"}
+{"t_ns": 1794145410066873622, "kind": "wait", "regex": "\u276f", "after_s": 0.307}
+{"t_ns": 1794145410086691816, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794145413086823131, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794145413110749375, "kind": "step", "label": "gc00_started", "files": 13}
+{"t_ns": 1794145413133135105, "kind": "type", "text": "Load the WebFetch tool with ToolSearch (query \"select:WebFetch\"), then call WebFetch once on https://127.0.0.1:8443/slow/gate-c and tell me the secret word on that page. Use no other tools."}
+{"t_ns": 1794145413154626567, "kind": "enter"}
+{"t_ns": 1794145422656181537, "kind": "wait", "regex": "Fetch\\(", "after_s": 9.482}
+{"t_ns": 1794145422676565692, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794145424676694267, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794145424700391313, "kind": "step", "label": "gc01_fetch_loading", "files": 14}
+{"t_ns": 1794145424721299059, "kind": "type", "text": "Reply with the single word PONG and nothing else."}
+{"t_ns": 1794145424741317116, "kind": "enter"}
+{"t_ns": 1794145424760111183, "kind": "sleep_begin", "seconds": 1.5}
+{"t_ns": 1794145426260248347, "kind": "sleep_end", "seconds": 1.5}
+{"t_ns": 1794145426283734531, "kind": "key", "keys": ["C-x", "C-s"]}
+{"t_ns": 1794145426302393549, "kind": "sleep_begin", "seconds": 10.0}
+{"t_ns": 1794145436302544154, "kind": "sleep_end", "seconds": 10.0}
+{"t_ns": 1794145436326457703, "kind": "step", "label": "gc02_send_now_plus_10s", "files": 14}
+{"t_ns": 1794145436363771133, "kind": "sleep_begin", "seconds": 45.0}
+{"t_ns": 1794145481363894468, "kind": "sleep_end", "seconds": 45.0}
+{"t_ns": 1794145481384433051, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794145481402025527, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794145484402166831, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794145484424667745, "kind": "step", "label": "gc03_after_hold", "files": 14}
+{"t_ns": 1794145484463104547, "kind": "type", "text": "/exit"}
+{"t_ns": 1794145484480921009, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794145485481056322, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794145485503840818, "kind": "enter"}
+{"t_ns": 1794145485522854968, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794145490522980296, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794145490590208041, "kind": "step", "label": "gc04_exit", "files": 14}
+{"t_ns": 1794145490612834084, "kind": "stop"}
+{"t_ns": 1794146251704687861, "kind": "start", "shape": "gate-d", "settings": "settings-gate-d.json", "env_extra": null, "args": "--permission-mode default --mcp-config /work/arc21-capture/mcp-arc21.json"}
+{"t_ns": 1794146252030166052, "kind": "wait", "regex": "\u276f", "after_s": 0.307}
+{"t_ns": 1794146252049400010, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794146257049551832, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794146257071260420, "kind": "step", "label": "gd00_started", "files": 14}
+{"t_ns": 1794146257091082372, "kind": "type", "text": "Load the WebFetch tool with ToolSearch (query \"select:WebFetch\"), then call WebFetch once on https://127.0.0.1:8443/slow/gate-d and tell me the secret word on that page. Use no other tools."}
+{"t_ns": 1794146257111413347, "kind": "enter"}
+{"t_ns": 1794146271145714232, "kind": "wait", "regex": "Fetch\\(", "after_s": 14.017}
+{"t_ns": 1794146271172872362, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794146273173019524, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794146273199970838, "kind": "step", "label": "gd01_fetch_loading", "files": 15}
+{"t_ns": 1794146273221913202, "kind": "type", "text": "Reply with the single word PONG and nothing else."}
+{"t_ns": 1794146273250315888, "kind": "enter"}
+{"t_ns": 1794146273280412723, "kind": "sleep_begin", "seconds": 1.5}
+{"t_ns": 1794146274780633557, "kind": "sleep_end", "seconds": 1.5}
+{"t_ns": 1794146274812662904, "kind": "key", "keys": ["C-x", "C-s"]}
+{"t_ns": 1794146274845925457, "kind": "sleep_begin", "seconds": 10.0}
+{"t_ns": 1794146284846101080, "kind": "sleep_end", "seconds": 10.0}
+{"t_ns": 1794146284870029449, "kind": "step", "label": "gd02_send_now_plus_10s", "files": 15}
+{"t_ns": 1794146284911473212, "kind": "sleep_begin", "seconds": 45.0}
+{"t_ns": 1794146329911604498, "kind": "sleep_end", "seconds": 45.0}
+{"t_ns": 1794146329933010466, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794146329950821226, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794146332950945450, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794146332973619733, "kind": "step", "label": "gd03_after_hold", "files": 15}
+{"t_ns": 1794146333012491151, "kind": "type", "text": "Run the Bash command `echo arc21` once and reply with its output only."}
+{"t_ns": 1794146333031616453, "kind": "enter"}
+{"t_ns": 1794146333152484457, "kind": "wait", "regex": "esc to interrupt", "after_s": 0.103}
+{"t_ns": 1794146338566039149, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 5.394}
+{"t_ns": 1794146338585700384, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794146341585827332, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794146341611320250, "kind": "step", "label": "gd04_bash", "files": 15}
+{"t_ns": 1794146341653202080, "kind": "type", "text": "Call the MCP tool mcp__arc21__ping once (load it with ToolSearch \"select:mcp__arc21__ping\" if needed) and reply with what it returned."}
+{"t_ns": 1794146341672945232, "kind": "enter"}
+{"t_ns": 1794146341794655546, "kind": "wait", "regex": "esc to interrupt", "after_s": 0.104}
+{"t_ns": 1794146350277725056, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 8.462}
+{"t_ns": 1794146350297101998, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794146353297242251, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794146353367662828, "kind": "step", "label": "gd05_mcp", "files": 15}
+{"t_ns": 1794146353410228926, "kind": "type", "text": "/exit"}
+{"t_ns": 1794146353428093890, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794146354428221324, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794146354449840370, "kind": "enter"}
+{"t_ns": 1794146354468932589, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794146359469054868, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794146359491518677, "kind": "step", "label": "gd06_exit", "files": 15}
+{"t_ns": 1794146359510575569, "kind": "stop"}
+{"t_ns": 1794146370438237575, "kind": "start", "shape": "gate-f", "settings": "settings-gate-f.json", "env_extra": null, "args": "--permission-mode default --mcp-config /work/arc21-capture/mcp-arc21.json"}
+{"t_ns": 1794146370779779084, "kind": "wait", "regex": "\u276f", "after_s": 0.31}
+{"t_ns": 1794146370806303162, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794146375806475634, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794146375829628189, "kind": "step", "label": "gf00_started", "files": 15}
+{"t_ns": 1794146375852135443, "kind": "type", "text": "Load the WebFetch tool with ToolSearch (query \"select:WebFetch\"), then call WebFetch once on https://127.0.0.1:8443/slow/gate-f and tell me the secret word on that page. Use no other tools."}
+{"t_ns": 1794146375873194750, "kind": "enter"}
+{"t_ns": 1794146384650805807, "kind": "wait", "regex": "Fetch\\(", "after_s": 8.759}
+{"t_ns": 1794146384671235109, "kind": "sleep_begin", "seconds": 2.0}
+{"t_ns": 1794146386671387911, "kind": "sleep_end", "seconds": 2.0}
+{"t_ns": 1794146386694793871, "kind": "step", "label": "gf01_fetch_loading", "files": 16}
+{"t_ns": 1794146386716253673, "kind": "type", "text": "Reply with the single word PONG and nothing else."}
+{"t_ns": 1794146386736821350, "kind": "enter"}
+{"t_ns": 1794146386755188282, "kind": "sleep_begin", "seconds": 1.5}
+{"t_ns": 1794146388255328876, "kind": "sleep_end", "seconds": 1.5}
+{"t_ns": 1794146388276573606, "kind": "key", "keys": ["C-x", "C-s"]}
+{"t_ns": 1794146388295037324, "kind": "sleep_begin", "seconds": 10.0}
+{"t_ns": 1794146398295169110, "kind": "sleep_end", "seconds": 10.0}
+{"t_ns": 1794146398317824276, "kind": "step", "label": "gf02_send_now_plus_10s", "files": 16}
+{"t_ns": 1794146398355219816, "kind": "sleep_begin", "seconds": 45.0}
+{"t_ns": 1794146443355427861, "kind": "sleep_end", "seconds": 45.0}
+{"t_ns": 1794146443383433740, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794146443402173544, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794146446402314385, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794146446426184653, "kind": "step", "label": "gf03_after_hold", "files": 16}
+{"t_ns": 1794146446470792161, "kind": "type", "text": "Run the Bash command `echo arc21` once and reply with its output only."}
+{"t_ns": 1794146446492070566, "kind": "enter"}
+{"t_ns": 1794146446625940322, "kind": "wait", "regex": "esc to interrupt", "after_s": 0.114}
+{"t_ns": 1794146455402970354, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 8.732}
+{"t_ns": 1794146455424006957, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794146458424309807, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794146458460203226, "kind": "step", "label": "gf04_bash", "files": 16}
+{"t_ns": 1794146458521622295, "kind": "type", "text": "Call the MCP tool mcp__arc21__ping once (load it with ToolSearch \"select:mcp__arc21__ping\" if needed) and reply with what it returned."}
+{"t_ns": 1794146458547594518, "kind": "enter"}
+{"t_ns": 1794146458570364784, "kind": "wait", "regex": "esc to interrupt", "after_s": 0.002}
+{"t_ns": 1794146462163771212, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 3.57}
+{"t_ns": 1794146462183952290, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794146465184062602, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794146465206790306, "kind": "step", "label": "gf05_mcp", "files": 16}
+{"t_ns": 1794146465246611359, "kind": "type", "text": "/exit"}
+{"t_ns": 1794146465264791134, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794146466264928633, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794146466287920462, "kind": "enter"}
+{"t_ns": 1794146466306462108, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794146471306596708, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794146471330615890, "kind": "step", "label": "gf06_exit", "files": 16}
+{"t_ns": 1794146471352746924, "kind": "stop"}
+{"t_ns": 1794146477779733283, "kind": "start", "shape": "gate-dm", "settings": "settings-gate-dm.json", "env_extra": null, "args": "--permission-mode default --mcp-config /work/arc21-capture/mcp-arc21.json"}
+{"t_ns": 1794146478106077575, "kind": "wait", "regex": "\u276f", "after_s": 0.307}
+{"t_ns": 1794146478128849364, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794146483128993489, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794146483197712095, "kind": "step", "label": "gdm00_started", "files": 16}
+{"t_ns": 1794146483218629380, "kind": "type", "text": "First call ToolSearch with query \"select:mcp__arc21__ping\". Then call the tool mcp__arc21__ping with an empty input object {}. Reply with exactly what it returned."}
+{"t_ns": 1794146483238400486, "kind": "enter"}
+{"t_ns": 1794146483359834571, "kind": "wait", "regex": "esc to interrupt", "after_s": 0.103}
+{"t_ns": 1794146504764419421, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 21.385}
+{"t_ns": 1794146504784272202, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794146507784419880, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794146507807865996, "kind": "step", "label": "gdm01_mcp", "files": 17}
+{"t_ns": 1794146507846917899, "kind": "type", "text": "Read the file note.txt with the Read tool and reply with its content only."}
+{"t_ns": 1794146507866108546, "kind": "enter"}
+{"t_ns": 1794146507988579893, "kind": "wait", "regex": "esc to interrupt", "after_s": 0.104}
+{"t_ns": 1794146523234983352, "kind": "waitgone", "regex": "esc to interrupt", "after_s": 15.226}
+{"t_ns": 1794146523308584796, "kind": "sleep_begin", "seconds": 3.0}
+{"t_ns": 1794146526324149729, "kind": "sleep_end", "seconds": 3.0}
+{"t_ns": 1794146527439501478, "kind": "step", "label": "gdm02_read", "files": 17}
+{"t_ns": 1794146527681486581, "kind": "type", "text": "/exit"}
+{"t_ns": 1794146527740625262, "kind": "sleep_begin", "seconds": 1.0}
+{"t_ns": 1794146528741143797, "kind": "sleep_end", "seconds": 1.0}
+{"t_ns": 1794146528841272215, "kind": "enter"}
+{"t_ns": 1794146528915808245, "kind": "sleep_begin", "seconds": 5.0}
+{"t_ns": 1794146533919178878, "kind": "sleep_end", "seconds": 5.0}
+{"t_ns": 1794146533972059784, "kind": "step", "label": "gdm03_exit", "files": 17}
+{"t_ns": 1794146534077002869, "kind": "stop"}

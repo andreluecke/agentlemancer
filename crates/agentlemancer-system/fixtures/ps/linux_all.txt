@@ -1,0 +1,4 @@
+? 1 systemd /sbin/init
+? 3140 opencode opencode serve --port 4096
+pts/3 2841 bash -bash
+pts/3 2903 opencode opencode

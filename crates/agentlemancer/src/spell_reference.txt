@@ -1,0 +1,223 @@
+# agentlemancer Spell file — reference (format version 1)
+#
+# This file is reference material, not yet a Spell: every line is a comment.
+# Write the Spell below (or uncomment one of the examples at the end), then run
+#   gentle spell check <this file>
+# It prints nothing when the Spell is ready, and each problem with its line
+# when it is not.
+#
+# A Spell asks its inputs first, in order, then runs its steps in order.
+# The first step that fails stops it. Nothing is undone: the Spellbook's
+# transcript (S) says what ran, what failed, what was skipped and what was
+# left behind.
+#
+# ── The file ──────────────────────────────────────────────────────────────
+# version = 1              required: the format version
+# name = "My Spell"        required: 1-64 characters, shown while it runs
+# key = 1                  optional: 1-9; pressing that digit on the main
+#                          screen or in the Spellbook casts it (a key that
+#                          two Spells claim casts neither)
+# glyph = "🔥"             optional: one character of one or two cells,
+#                          drawn before the name; without one, or with one
+#                          that is refused, ✧ is drawn
+#
+# ── Inputs: asked before any step runs (at most 8) ────────────────────────
+# [[inputs]]
+# id = "branch"            required: a lowercase letter, then lowercase
+#                          letters, digits or _ (at most 32)
+# label = "Branch name"    required: 1-64 characters
+# choices = ["a", "b"]     optional: a picker of 1-16 values; without it,
+#                          a one-line text field (1-1024 characters, used
+#                          exactly as typed)
+#
+# ── Placeholders ──────────────────────────────────────────────────────────
+# {input.<id>}             an input's answer
+# {steps.<id>.<result>}    a result of an earlier step that has an id
+# {{  }}                   a literal { and }
+# They work only in: worktree.add name; summon harness, cwd, title and
+# prompt; pane cwd and title; run cwd.
+# A run or pane command is never filled in; it reads the environment (below).
+#
+# ── Steps (at most 16) ────────────────────────────────────────────────────
+# [[steps]]
+# kind = "worktree.add"    creates a worktree as the n key does: an existing
+#                          local branch is checked out, else the one remote-
+#                          tracking branch of that name (as last fetched;
+#                          nothing is fetched), else a new branch from the
+#                          project's base
+# id = "wt"                optional: needed only when a later step uses
+#                          its results
+# name = "{input.branch}"  required: the branch name
+# repo = "/path/to/repo"   optional: the repository; without it, the project
+#                          of the row selected when the Spell is cast
+# results: path, branch, short
+#
+# [[steps]]
+# kind = "run"             runs a command and waits for it; its output goes
+#                          to the transcript; a non-zero exit stops the Spell
+# command = "make test"    required: zsh source run as /bin/zsh -c after your
+#                          login shell starts, without stdin
+# cwd = "{steps.wt.path}"  optional: without it, the spells folder
+# outputs = ["artifact"]   optional: the result keys the command may write
+# results: each key in outputs the command wrote
+#
+# [[steps]]
+# kind = "summon"          starts an agent; without at, where Summon lands:
+#                          beside the folder's pane, else in a new tab
+# id = "agent"             optional: needed when a later step uses its pane
+# harness = "claude"       required: claude, opencode or omp
+# cwd = "{steps.wt.path}"  required: the agent's folder
+# prompt = "Fix the bug"   optional: the agent's first message, passed as one
+#                          argument when it starts, never typed into the pane.
+#                          It is the agent's own first input. For claude,
+#                          a leading / runs that slash command or skill
+#                          (worked (b) does); an @path attaches that file.
+#                          omp takes / and @ as plain text.
+#                          check refuses a prompt a Harness cannot take as
+#                          a message: for claude, one that is only the name
+#                          of a claude command (update, mcp, doctor, ...);
+#                          for opencode, one that starts with /.
+# at = "tab"               optional: "tab", "window" or "split" (Layout below)
+# title = "Review"         optional, with at = "tab" or "window" (Layout below)
+# focus = true             optional (Focus below)
+# results: pane
+#
+# [[steps]]
+# kind = "pane"            opens a WezTerm pane that runs a command in your
+#                          login shell; the step is done once WezTerm has
+#                          opened it, without waiting for the command, whose
+#                          exit status is never read
+# id = "shell"             optional: needed when a later step uses its pane
+# command = "make watch"   required: zsh source run as /bin/zsh -c after your
+#                          login shell starts
+# cwd = "{steps.wt.path}"  optional: without it, the spells folder
+# at = "split"             required: "tab", "window" or "split" (Layout below)
+# then = "close"           optional: end the pane's shell when the command
+#                          ends; without it the pane stays open as your
+#                          login shell. A Ctrl-C while your login shell is
+#                          still starting ends the pane before its command
+#                          runs.
+# title = "Build"          optional, with at = "tab" or "window" (Layout below)
+# focus = true             optional (Focus below)
+# results: pane
+#
+# Relative paths start at the spells folder. ~ is not expanded.
+#
+# ── Layout: where a summon or pane step opens ─────────────────────────────
+# at = "tab"               a new tab in agentlemancer's window
+# at = "window"            a new window
+# at = "split"             beside an earlier step's pane, with:
+# anchor = "agent"         required: the id of an earlier summon or pane step
+# direction = "right"      required: "right", "down", "left" or "up"
+# percent = 40             optional: the new pane's share, 10-90; without it,
+#                          half
+# A new tab or window is titled ψ <short> when its folder is a worktree, else
+# with the Spell's name; title replaces either. A split stays in its anchor's
+# tab, whose title it keeps.
+#
+# ── Focus ─────────────────────────────────────────────────────────────────
+# When every step has run, one pane is focused: the last step with
+# focus = true, else the last agent summoned, else the last pane opened.
+#
+# ── What a run or pane command receives ───────────────────────────────────
+# AGENTLEMANCER_INPUT_<ID>          each answer (BRANCH for the id branch)
+# AGENTLEMANCER_STEP_<ID>_<RESULT>  each result of an earlier step with an id
+#                                   (unset when that result is not known)
+# AGENTLEMANCER_OUTPUT              run only: a new empty file for this
+#                                   step's results, one key=value line per
+#                                   key, e.g.
+#   printf 'artifact=%s\n' "$path" >> "$AGENTLEMANCER_OUTPUT"
+#                                   read only when the command exits 0
+# Your login shell's startup files run first and may change these.
+# What a command prints: a run's output goes to the transcript, never an
+# instruction; a pane's output stays in its pane.
+#
+# ── Palette: glyphs and emoji for glyph = "…" ─────────────────────────────
+# A glyph is one character, drawn in a two-cell slot: one that is one cell
+# wide (⎈) is followed by a space, and ❄️ is drawn as ❄. Refused, and drawn
+# as ✧: several emoji joined into one (👨‍👩‍👧), flags (🇩🇪), skin tones (👍🏽),
+# spaces and control characters. Pick one per Spell:
+#   glyphs   ◆ ✦ ❖ ⚑ ⚙ ☾ ⎈ ❄
+#   emoji    🧪 🔧 🚀 🔍 📝 🌿 🧹 🔮 🔥
+#
+# ── Example (a): a branch, its agent and its build ────────────────────────
+# Asks a branch name, makes its worktree, starts Claude Code in a new tab
+# titled ψ <short>, runs the build beside it on the right (the pane stays
+# open as your shell), and ends with the agent focused.
+#
+# version = 1
+# name = "Branch with agent and build"
+# key = 1
+# glyph = "🌿"
+#
+# [[inputs]]
+# id = "branch"
+# label = "Branch name"
+#
+# [[steps]]
+# kind = "worktree.add"
+# id = "wt"
+# name = "{input.branch}"
+#
+# [[steps]]
+# kind = "summon"
+# id = "agent"
+# harness = "claude"
+# cwd = "{steps.wt.path}"
+# at = "tab"
+#
+# [[steps]]
+# kind = "pane"
+# command = "make build"
+# cwd = "{steps.wt.path}"
+# at = "split"
+# anchor = "agent"
+# direction = "right"
+#
+# ── Example (b): review a pull request ────────────────────────────────────
+# agentlemancer never fetches and never calls gh: looking the pull request
+# up and fetching its branch is your own script, here ~/bin/pr-branch:
+#   #!/bin/sh
+#   set -e
+#   cd ~/src/project
+#   branch=$(gh pr view "$1" --json headRefName --jq .headRefName)
+#   git fetch origin "$branch"
+#   printf 'branch=%s\n' "$branch" >> "$AGENTLEMANCER_OUTPUT"
+# The worktree then checks out origin/<branch> as last fetched; the agent
+# starts with the pr-walkthrough skill and Helix opens on the right.
+#
+# version = 1
+# name = "Review a pull request"
+# key = 2
+# glyph = "🔍"
+#
+# [[inputs]]
+# id = "pr"
+# label = "PR number"
+#
+# [[steps]]
+# kind = "run"
+# id = "lookup"
+# command = "~/bin/pr-branch \"$AGENTLEMANCER_INPUT_PR\""
+# outputs = ["branch"]
+#
+# [[steps]]
+# kind = "worktree.add"
+# id = "wt"
+# name = "{steps.lookup.branch}"
+#
+# [[steps]]
+# kind = "summon"
+# id = "agent"
+# harness = "claude"
+# cwd = "{steps.wt.path}"
+# at = "tab"
+# prompt = "/pr-walkthrough {input.pr}"
+#
+# [[steps]]
+# kind = "pane"
+# command = "hx ."
+# cwd = "{steps.wt.path}"
+# at = "split"
+# anchor = "agent"
+# direction = "right"

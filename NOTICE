@@ -1,0 +1,48 @@
+agentlemancer
+Copyright 2026 André Lücke
+
+agentlemancer includes material adapted from two Apache-2.0 projects, topocraft-rs and herdr.
+The applicable license text is in the root LICENSE file, which is Apache-2.0.
+
+
+topocraft-rs: https://github.com/andreluecke/topocraft-rs
+
+The material is used under topocraft-rs's Apache-2.0 option (topocraft-rs is licensed
+MIT OR Apache-2.0). topocraft-rs ships no NOTICE file, and its LICENSE-APACHE names no copyright
+holder beyond the license's own template line.
+
+Derived-path inventory:
+
+docs/PRINCIPLES.md — adapted from topocraft-rs's `dev/PRINCIPLES.md`. The lens names are kept
+verbatim so citations transfer between the projects; the text is changed for agentlemancer's
+requirements.
+
+
+herdr: https://github.com/herdrdev/herdr
+
+Two shipped artifacts are adapted from herdr at commit a124eed7, which has been Apache-2.0
+since 2026-07-22; copying from herdr is done with its attribution kept. At that commit herdr's
+LICENSE names no copyright holder (its appendix keeps the license's template line) and herdr
+ships no NOTICE file, so there is no upstream notice text to carry.
+
+Derived inventory at 2026-10-12:
+
+crates/agentlemancer-agents/src/opencode.rs — `PLUGIN_MIDDLE`: the `ownsLocalLifecycle`
+process.argv rule, which decides whether the generated opencode server plugin
+(`<opencode config>/plugins/agentlemancer.js`) reports at all. The generated file repeats
+this attribution in the comment directly above `ownsLocalLifecycle`, in the middle of the
+file rather than its header. Changed for agentlemancer's requirements: the
+rule is answered by an empty plugin rather than an unloaded one, and a command line it
+cannot read answers "nothing", which agentlemancer shows as Unknown.
+
+crates/agentlemancer/src/rules/claude.toml — the whole Claude Code rule manifest, modified from
+herdr's bundled `src/detect/manifests/claude.toml` (its version `2026.09.11.1`, 16 rules).
+Changed for agentlemancer's requirements: herdr's `regex` and `line_regex` matchers are rewritten
+to the shipped literal subset (`contains`, `starts_with`, `line_contains`,
+`line_starts_with`, `line_ends_with`, `line_equals`, `title_class_prefix`) because agentlemancer
+ships no regex crate — a copy that quietly dropped the regexes would misrepresent the
+derivation, so the per-rule rewrite and the fidelity each one costs is the table in
+docs/acceptance/attention.feature (criterion 13). herdr's `osc_progress_idle` rule is dropped (its
+`osc_progress` region has no `wezterm cli` source at all) and herdr's idle-on-no-match fallback
+is not implemented: no match proves nothing here. The file repeats this attribution in its own
+header comment, and `crates/agentlemancer/src/rules.rs` is the parser that reads it.

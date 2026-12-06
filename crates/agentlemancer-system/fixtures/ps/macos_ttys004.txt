@@ -1,0 +1,4 @@
+11680 zsh              -zsh
+11934 claude           claude
+12001 gitstatusd-darwi -G v1.5.4 -s -1 -u -1 -d -1 -c -1 -m -1 -v FATAL -t 16
+12044 node             /usr/local/lib/node_modules/opencode-ai/bin/opencode --port 4096

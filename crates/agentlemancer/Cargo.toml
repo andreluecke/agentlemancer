@@ -1,0 +1,84 @@
+[package]
+name = "agentlemancer"
+description = "Agent necromancer: track, revive, and organize CLI coding-agent sessions across WezTerm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+# Two names, one implementation. The whole module tree lives behind this library target with a
+# single documented entry point (`real_main`); every module inside it stays private, because this
+# crate is the imperative shell, not something to build on. The two binaries are two-line callers.
+#
+# Pointing both `[[bin]]` targets at one `src/main.rs` used to make Cargo warn that a file belongs
+# to two build targets; warnings are fixed in the change that surfaces them (PRINCIPLES.md).
+[lib]
+name = "agentlemancer"
+path = "src/lib.rs"
+
+# `agentlemancer` stays canonical — installed hook command lines embed its absolute path (a
+# one-way-door commitment), and the integration tests spawn `CARGO_BIN_EXE_agentlemancer` — while `gentle`
+# is the short spelling for humans at the prompt.
+[[bin]]
+name = "agentlemancer"
+path = "src/main.rs"
+
+[[bin]]
+name = "gentle"
+path = "src/bin/gentle.rs"
+
+[dependencies]
+agentlemancer-core = { path = "../agentlemancer-core" }
+agentlemancer-event-log = { path = "../agentlemancer-event-log" }
+agentlemancer-store = { path = "../agentlemancer-store" }
+agentlemancer-agents = { path = "../agentlemancer-agents" }
+agentlemancer-system = { path = "../agentlemancer-system" }
+agentlemancer-ui = { path = "../agentlemancer-ui" }
+anyhow.workspace = true
+notify.workspace = true
+# Deliberately absent: ratatui and crossterm. `agentlemancer-ui` owns the terminal
+# (`ui::terminal`), and the shell's whole vocabulary is `TerminalSession`, `read_key`,
+# `restore_terminal`, and the re-exported `KeyEvent` — so "nothing outside agentlemancer-ui
+# imports ratatui or crossterm" is a dependency-graph fact here, not a comment.
+# The two hook payload shapes on the reporter's stdin are other programs' JSON
+# (`crate::reporter`); parsing them at the edge is what keeps every downstream type honest.
+# Already in the workspace's pinned set and used by four other crates — not a new dependency.
+serde_json.workspace = true
+# `Config`'s `Deserialize` derive (`crate::config`) — already in the workspace's pinned set.
+serde.workspace = true
+# The one new dependency this change adds (see the workspace `Cargo.toml`'s own comment):
+# parses `config.toml`, used only here.
+toml.workspace = true
+# `ConfigError` (`crate::config`) — the same per-boundary error style every other crate in this
+# workspace already uses; already in the pinned set.
+thiserror.workspace = true
+# `[worktrees] hide` globs (`crate::hide`, Arc 15) — the reviewed addition in the workspace
+# `Cargo.toml`'s own comment.
+globset.workspace = true
+
+[dev-dependencies]
+# The shared test kit: gather and execute are tested against `FakeMux`/`FakeProcessTable`,
+# because a test must never touch the running WezTerm or the OS process table.
+agentlemancer-core = { path = "../agentlemancer-core", features = ["fakes"] }
+# `agentlemancer_ui::frame_lines`: the gather tests read a real `Derived` off the rendered sidebar
+# and info overlay without this crate depending on ratatui.
+agentlemancer-ui = { path = "../agentlemancer-ui", features = ["testkit"] }
+tempfile.workspace = true
+# Arc 15's hermetic acceptance (`src/worktree_acceptance_tests.rs`) runs the gather over
+# `ADR-0032`'s fixture estate, built by the e2e crate's `git_fixture` — one estate, not a copy of
+# it. A path dependency inside the workspace; the e2e crate does not depend on this one.
+agentlemancer-e2e = { path = "../agentlemancer-e2e" }
+# The one executable writer (`ETXTBSY`-safe) the integration tests' stand-ins are written with.
+agentlemancer-testkit = { path = "../agentlemancer-testkit" }
+
+[features]
+# The e2e journeys' probe (`src/run/e2e_probe.rs`): an observation log, a file-backed monotonic
+# clock and a failing trace sink, switched on by `AGENTLEMANCER_E2E_*` variables. Present in every
+# debug build (what `cargo build`, `cargo test` and the e2e journeys use); absent from release
+# builds unless asked for with `--features agentlemancer/e2e-probe`.
+e2e-probe = []
+
+[lints]
+workspace = true

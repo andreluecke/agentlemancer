@@ -1,0 +1,68 @@
+# Claude Code permission dialog — verbatim `wezterm cli get-text --escapes` capture
+#
+# Same pane, same moment as 2026-08-11-claude-permission-dialog.txt.
+# captured   2026-08-11, real WezTerm GUI session
+# wezterm    20260810-043511-e723cf50 (nightly)
+# claude     Claude Code v2.1.227
+# pane       id 5, workspace "shadowrealm", rows 45, cols 179
+#
+# WARNING: this file contains raw ESC bytes. Do not `cat` it into a terminal and
+# do not render it through anything that does not filter control characters
+# (wave 30: another program`s file must never speak escape sequences to our terminal).
+#
+# Colours worth knowing for corroboration (SGR 38:2:: truecolor):
+#   215:119:87  the Claude logo glyphs
+#   153:153:153 dimmed prose (key hints, option numbers, the reason line)
+#   177:185:249 the accent: the U+2500 rule, the "Bash command" heading, the
+#               selected-option "❯" and its label
+#   255:255:255 user input echo
+# Lines are CR-terminated (^M); trailing blank rows are the unused screen.
+#
+# Everything below this line is the capture, byte for byte.
+# ---------------------------------------------------------------------------
+
+[38:2::215:119:87m ▐[48:2::0:0:0m▛███▜[49m▌[39m   (B[0;1mClaude Code(B[0m [38:2::153:153:153mv2.1.227[39m
+[38:2::215:119:87m▝▜[48:2::0:0:0m█████[49m▛▘[39m  [38:2::153:153:153mSonnet 5 · Claude Max[39m
+[38:2::215:119:87m  ▘▘ ▝▝  [39m  [38:2::153:153:153m~/git/agmancer[39m
+
+
+[38:2::80:80:80m[48:2::55:55:55m❯[39m [38:2::255:255:255m/clear[39m[K
+
+[38:2::80:80:80m❯[39m [38:2::255:255:255m/model[39m[K
+[38:2::153:153:153m[49m  ⎿  [39mSet model to (B[0;1mSonnet 5(B[0m and saved as your default for new sessions
+
+[38:2::80:80:80m[48:2::55:55:55m❯ [38:2::255:255:255mI would like to replace powerlevel10k with starship. temporarily, so that I can decide what I like better[39m[K
+
+[38:2::153:153:153m[49m⏺[39m Checking zshrc for p10k config and starship availability
+[38:2::153:153:153m  ⎿  $ grep -n -i "powerlevel10k\|p10k\|starship" ~/.zshrc 2>/dev/null; echo "---"; ls -la ~/.zshrc ~/.p10k.zsh 2>/dev/null; echo "---"; which starship; echo "---"; brew list [39m
+     [38:2::153:153:153mstarship 2>/dev/null[39m
+
+[38:2::177:185:249m───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+[39m (B[0;1m[38:2::177:185:249mBash command(B[0m
+
+   grep -n -i "powerlevel10k\|p10k\|starship" ~/.zshrc 2>/dev/null; echo "---"; ls -la ~/.zshrc ~/.p10k.zsh 2>/dev/null; echo "---"; which starship; echo "---"; brew list
+   starship 2>/dev/null
+   [38:2::153:153:153mCheck zshrc for p10k config and starship availability[39m
+
+ This command requires approval
+
+ Do you want to proceed?
+ [38:2::177:185:249m❯[39m [38:2::153:153:153m1. [38:2::177:185:249mYes[39m
+   [38:2::153:153:153m2. [39mYes, and don’t ask again for: brew list *
+   [38:2::153:153:153m3. [39mNo
+
+ [38:2::153:153:153mEsc to cancel · Tab to amend · ctrl+e to explain[39m
+
+
+
+
+
+
+
+
+
+
+
+
+
+

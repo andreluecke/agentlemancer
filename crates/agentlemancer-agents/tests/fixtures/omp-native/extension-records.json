@@ -1,0 +1,142 @@
+{
+ "omp": "omp/18.6.0",
+ "captured": "2026-10-05, worker image, capture.py, model local/LOCAL via injected models.yml, mktemp HOME/PI_CODING_AGENT_DIR, WEZTERM_PANE=4242",
+ "extension": "THE GENERATED agentlemancer.js installed by `agentlemancer integration install omp --yes`, ARGV line re-pointed at a recording stub, with its body converted to ESM (export default + import { spawn }) and the criterion-12 throwaway fixes: the generated CommonJS file as shipped on this tree was REFUSED by omp ('Failed to load extension ...: Extension does not export a valid factory function'), first run, 0 records",
+ "steps": "prompt x2, set_session_name, new_session, switch_session(first), prompt, branch(first user entry), prompt x2, fork, prompt with one task subagent, stdin closed",
+ "records": [
+  {
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360",
+   "type": "session_start",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360",
+   "type": "agent_start",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360",
+   "type": "agent_end",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360",
+   "type": "agent_start",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360",
+   "type": "agent_end",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-5077-7481-904e-6c6df69fc987",
+   "type": "session_switch",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360",
+   "type": "session_switch",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360",
+   "type": "agent_start",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360",
+   "type": "agent_end",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-51e6-73fc-8555-175201aa2691",
+   "type": "session_branch",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-51e6-73fc-8555-175201aa2691",
+   "type": "agent_start",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-51e6-73fc-8555-175201aa2691",
+   "type": "agent_end",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-51e6-73fc-8555-175201aa2691",
+   "type": "agent_start",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-51e6-73fc-8555-175201aa2691",
+   "type": "agent_end",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-5489-76dc-867e-c9c216513fce",
+   "type": "session_switch",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-5489-76dc-867e-c9c216513fce",
+   "type": "agent_start",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-5489-76dc-867e-c9c216513fce",
+   "type": "tool_execution_start",
+   "directory": "<capture-root>/proj",
+   "pane": "4242",
+   "toolName": "task"
+  },
+  {
+   "session": "01a10ac7-5489-76dc-867e-c9c216513fce",
+   "type": "tool_execution_end",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-5489-76dc-867e-c9c216513fce",
+   "type": "tool_execution_start",
+   "directory": "<capture-root>/proj",
+   "pane": "4242",
+   "toolName": "wait"
+  },
+  {
+   "session": "01a10ac7-5489-76dc-867e-c9c216513fce",
+   "type": "tool_execution_end",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-5489-76dc-867e-c9c216513fce",
+   "type": "agent_end",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  },
+  {
+   "session": "01a10ac7-5489-76dc-867e-c9c216513fce",
+   "type": "session_shutdown",
+   "directory": "<capture-root>/proj",
+   "pane": "4242"
+  }
+ ]
+}

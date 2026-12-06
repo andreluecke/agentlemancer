@@ -1,0 +1,65 @@
+# Votive
+# Candle and parchment. Unknown is held cold so "no signal" never reads as a confident state.
+#
+# Provenance: Claude Design handover 2026-08-12, audited and corrected per ADR-0014.
+#
+# Ratios in comments are, in order:
+#   vs surface.base / vs surface.selection / vs surface.selection_idle / vs #1D252A / vs surface.armed
+#   / vs surface.armed_chamber
+# See cold_crypt.toml's header for what the fourth column is and why it exists.
+
+[theme]
+id      = "votive"
+name    = "Votive"
+default = false
+
+[surface]
+# base is NEVER painted — see cold_crypt.toml.
+base           = "#100E0C"
+selection      = "#221A14"   # selected Card, both lines, full pane width
+selection_idle = "#191410"   # same Card while the pane is unfocused
+armed          = "#3A1213"   # armed Card, every line, focused or not: this theme's selection is
+                             # already candle-brown, so the armed tint is the ember red past it
+                             # (ΔE 17.6 / 20.1 from selection / selection_idle)
+armed_chamber  = "#14280E"   # armed worktree, its whole row: a moss green apart from the armed
+                             # Card's ember and the candle-brown selection tints (ΔE 34.8 / 19.6 /
+                             # 20.7 from armed / selection / selection_idle; >= 17.6, Arc 18 R10)
+rule           = "#7D715F"   # box drawing, no-data cells: 4.04 / 3.59 / 3.83 / 3.26 / 3.45 / 3.28 (>= 3 on all)
+
+[text]
+selected  = "#FBF6EC"   # 17.88 / 15.90 / 16.97 / 14.44 / 15.28 / 14.55
+primary   = "#EDE4D6"   # 15.29 / 13.60 / 14.51 / 12.34 / 13.07 / 12.44
+secondary = "#B3A794"   # 8.14 / 7.24 / 7.72 / 6.57 / 6.95 / 6.62
+dim       = "#A49987"   # 6.87 / 6.11 / 6.51 / 5.54 / 5.87 / 5.59
+inverse   = "#101218"   # on any filled cell — exempt from the rows above, see README
+
+[state]
+idle    = "#A8CF7E"   # 10.91 / 9.70 / 10.35 / 8.81 / 9.32 / 8.88
+busy    = "#E8B45C"   # 10.20 / 9.07 / 9.67 / 8.23 / 8.71 / 8.30
+waiting = "#F0845C"   # 7.49 / 6.66 / 7.10 / 6.04 / 6.40 / 6.09
+dead    = "#998F7F"   # 6.04 / 5.38 / 5.74 / 4.88 / 5.17 / 4.92
+unknown = "#93A3B5"   # 7.47 / 6.65 / 7.09 / 6.03 / 6.39 / 6.08
+done    = "#A6A2DC"   # 8.09 / 7.20 / 7.68 / 6.53 / 6.92 / 6.59
+# Done (ADR-0029) is the cool note in a candle-warm theme — the snuffed side of the votive, and
+# the one hue family none of the five other states holds. 24 ΔE from `state.unknown`, its nearest
+# neighbour. A Done Card asks for nothing, so it borrows none of the amber.
+
+[role]
+danger  = "#E8695F"   # 6.07 / 5.40 / 5.76 / 4.90 / 5.19 / 4.94 — and 5.90 as a bg under text.inverse
+match   = "#FFD98A"   # 14.26 / 12.68 / 13.53 / 11.51 / 12.18 / 11.60
+facet   = "#D9C08F"   # 10.90 / 9.70 / 10.35 / 8.80 / 9.32 / 8.87
+confirm = "state.idle"    # alias, not a copy
+alert   = "role.danger"   # alias, not a copy
+
+[accent]
+# Crypt tag fill — see cold_crypt.toml for the rule this list is held to.
+tag = [
+  "#C7DE6A",   # 12.56 : 1
+  "#7FE0C8",   # 11.94 : 1
+  "#8CC2F0",   # 9.89 : 1
+  "#C3A8F0",   # 9.07 : 1
+  "#F58FC6",   # 8.58 : 1
+  "#FF9E7A",   # 9.29 : 1
+  "#F5C55E",   # 11.62 : 1
+  "#93E8A8",   # 12.79 : 1
+]

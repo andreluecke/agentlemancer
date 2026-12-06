@@ -1,0 +1,35 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    // <text 85 bytes>
+    "local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Local",
+      "options": {
+        "baseURL": "http://local.invalid:8000/v1"
+      },
+      "models": {
+        "LOCAL": {
+          "name": "Qwen3.8 27B (LOCAL)",
+          "reasoning": true,
+          "tool_call": true,
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          },
+          "options": {
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "model": "local/LOCAL",
+  "autoupdate": false
+}

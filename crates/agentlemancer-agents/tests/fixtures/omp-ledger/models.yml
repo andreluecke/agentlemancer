@@ -1,0 +1,14 @@
+# <text 93 bytes>
+# <text 96 bytes>
+# <text 86 bytes>
+providers:
+  local:
+    baseUrl: http://local.invalid:8000/v1
+    apiKey: <redacted>
+    api: openai-completions
+    models:
+      - id: LOCAL
+        name: Qwen3.8 27B (LOCAL)
+        reasoning: true
+        contextWindow: 262144
+        maxTokens: 32768

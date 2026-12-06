@@ -1,0 +1,31 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+condition = "AND"
+regexTarget = "line"
+paths = ['''^crates/agentlemancer-ui/src/input[.]rs$''']
+regexes = ['''(?m)^[ \t]*(?:keys: "shift[+]up/down",|&& \(key[.]modifiers == zone[.]key[.]0[.]modifiers)[ \t]*$''']
+# omp's native capture fixture records `providerPromptCacheKey`, which omp sets to the parent
+# Session's uuid — an id, not a credential. Scoped to omp's native session captures and that key's
+# exact uuid shape.
+[[rules.allowlists]]
+condition = "AND"
+regexTarget = "match"
+paths = ['''^crates/agentlemancer-agents/tests/fixtures/(?:omp-native/agent|omp-ledger|omp-d4)/sessions/[^/]+/[^/]+[.]jsonl$''']
+regexes = ['''providerPromptCacheKey"?:"?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"?$''']
+# Claude Code's captured API requests list their beta feature names (`"betas":["claude-code-…",
+# "oauth-2025-04-20","interleaved-thinking-2025-05-14",…]`); the rule reads two adjacent dated
+# names as a key assignment. Feature names, not credentials. Scoped to Claude Code's native
+# transcript captures and to exactly two dated beta names.
+[[rules.allowlists]]
+condition = "AND"
+regexTarget = "match"
+paths = ['''^crates/agentlemancer-agents/tests/fixtures/claude-ledger[a-z0-9-]*/projects/[^/]+/[^/]+[.]jsonl$''']
+regexes = ['''^[a-z][a-z-]*-[0-9]{4}-[0-9]{2}-[0-9]{2}"?,"?[a-z][a-z-]*-[0-9]{4}-[0-9]{2}-[0-9]{2}"?$''']
+
+[[allowlists]]
+description = "Generated target directories only; requires tracked-history coverage guard"
+paths = ['''(^|/)target/''']

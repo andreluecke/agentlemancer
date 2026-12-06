@@ -1,0 +1,69 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+rust-version = "1.99"
+repository = "https://github.com/andreluecke/agentlemancer"
+
+# Boring Tech First (docs/PRINCIPLES.md): the approved dependency set, pinned centrally.
+# A crate inherits an entry only when its module first needs it; adding anything NOT
+# listed here is a reviewed decision, not a convenience.
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+ratatui = "0.30"
+crossterm = "0.29"
+notify = "8"
+# 0.43 (2026-11-17): 0.32's libsqlite3-sys 0.30 carried RUSTSEC-2026-0459 (C SQLite CVE-2026-119375);
+# the fix is libsqlite3-sys >= 0.39.
+rusqlite = "0.43"
+anyhow = "1"
+proptest = "1"
+tempfile = "3"
+# Reviewed Boring-Tech-First addition (2026-08): the hand-edited `config.toml`
+# (`crates/agentlemancer/src/config.rs`) needs a parser, and `toml` is the de-facto standard one —
+# serde-based, like every other format already in this set, and its span-aware error rendering
+# is what lets an invalid value's refusal name a position without agentlemancer hand-rolling one.
+# Used by `crates/agentlemancer` (`config.toml`) and, since ADR-0014, by `crates/agentlemancer-ui`, which
+# parses the three theme files it compiles in (`theme::load`). One TOML implementation in the
+# workspace, not two.
+toml = "0.8"
+# Reviewed Boring-Tech-First addition (2026-10-15): `config.toml`'s
+# `[worktrees] hide` patterns are globs, and `globset` is ripgrep's own matcher — the de-facto
+# standard, with `literal_separator` so `*` never crosses a `/`. Used only by `crates/agentlemancer`.
+globset = "0.4"
+# Reviewed Boring-Tech-First addition (2026-10-28, after a measured parser proposal): opencode's
+# own config is JSONC (`opencode.jsonc`, comments allowed), which `serde_json` refuses: on a real
+# config, one `//` comment made its per-model `limit.context` unreadable. dprint's
+# `jsonc-parser` reads the dialect opencode writes, has no dependencies of its own without
+# features, and its `serde` feature yields a `serde_json::Value`. Never a hand-rolled JSONC parser.
+# Used only by `crates/agentlemancer-agents` (the opencode ledger's window lookup).
+jsonc-parser = { version = "0.34", default-features = false, features = ["serde"] }
+# Reviewed Boring-Tech-First addition (2026-10-28, after a measured parser proposal): omp's
+# custom model windows live
+# in `models.yml` (YAML), which nothing in this set reads. `yaml-rust2` is pure Rust, reads the
+# file into a plain value tree (no serde: the ledger reads a few fields), and without its default
+# `encoding` feature pulls only `arraydeque` and `hashlink`. Measured on a real `models.yml`: a
+# custom model's `contextWindow` 262144 read. Never a hand-rolled YAML reader. Used only by
+# `crates/agentlemancer-agents` (the omp ledger's window lookup).
+yaml-rust2 = { version = "0.13", default-features = false }
+
+# The frozen lint configuration (docs/PRINCIPLES.md "Lints & enforcement"):
+# tighten-only without human approval. A suppression is an `#[expect(lint, reason = "…")]`, so it
+# reports when it goes stale; a plain `#[allow]` stays only where no `expect` can be fulfilled in
+# every build, and then carries its own reason and its own `expect(clippy::allow_attributes)`.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"

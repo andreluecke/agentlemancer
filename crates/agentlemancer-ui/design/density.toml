@@ -1,0 +1,216 @@
+# Density: the sidebar at every width it is asked to survive, and the wider layouts above it.
+# Four bands, two layouts: S and M (ADR-0035, ADR-0037 "No L"). One row grammar at every width — a
+# wider layout only adds: M adds columns to S's rows; past the list's cap the detail pane is
+# revealed beside M's list, short at first, the curated detail once it is wide enough ([pane]).
+#
+# Provenance: Claude Design handover 2026-08-12, audited and corrected per ADR-0014; rewritten for
+# the one row grammar by Arc 17 (ADR-0035).
+#
+# **This file is a document, not a config.** Nothing loads it at runtime. A test parses it and
+# compares the numbers that have a counterpart in code and are not row geometry (the gutter, the
+# rhythm, the lineage row); the row grammar below is asserted where it is drawn — the columns'
+# distances from the right edge in tests/rows.rs and tests/cells.rs (Arc 18,
+# step0-r3 F-4). Where a row describes something the code does not do yet, it says so in its own
+# line rather than implying it is live.
+#
+# (Reformatted from the handover into valid TOML — the original put a table header and its keys
+# on one line, which no TOML parser accepts. No value was changed by that reformatting.)
+
+[bands]
+cramped = "< 30"        # drawn, never promised
+narrow  = "30 .. 33"
+sidebar = "34 .. 79"    # S. 40 is the design width (render::DESIGN_WIDTH); 30 is render::MIN_WIDTH
+m       = ">= 80"       # render::COCKPIT_WIDTH, on the LIST's width: the list is the whole width up
+                        # to render::LIST_CAP (92), then stops growing (ADR-0037)
+
+[pane]
+# The detail pane right of M's capped list, after one blank column: its own width, borders
+# included — the frame's width less 93 (render::pane_width).
+none  = "< 12"          # render::PANE_MIN: nothing is drawn (frames 93 .. 104 leave it blank)
+short = "12 .. 31"      # the short form: one fact per line, wrapped, no labels (frames 105 .. 124)
+facts = ">= 32"         # render::PANE_FACTS_INNER (30) inner columns: the curated detail (125 on)
+
+[gutter]
+# 2 cells, and here is what actually sits in them today: the selection marker on a **folded
+# lineage row** and on the Portal picker's rows. A project header and a worktree row draw their
+# fold arrow where the marker sat (Arc 18 R3); they, like an agent row, are selected by the
+# full-width tint alone ([selection] below).
+left         = 2
+line2_indent = 3   # a grown attention row's second line sits under the *title*, past ` g `, in
+                   # both themes: immersive's Waiting marker takes the glyph's own cell (ADR-0052,
+                   # I23), so no marker cell moves the title or the second line
+right        = 0   # the age column ends on the last cell
+
+[immersive_blocks]
+# M (80 columns) and wider, immersive only (ADR-0052, I24): every agent row — attention copies,
+# tree rows, quiet rows — draws two more right-anchored blocks left of the reason, and drops the
+# project (16) and harness (4) columns; the title column takes what is left, so it narrows on a
+# tree row (which had no project column) and may be cut. S and plain lay out as before.
+hp   = 15   # the heart, five bar cells, a blank, up to six cells of value (`100%*`), a blank
+gold = 11   # up to ten cells (`~$12345.67`, `$?`, `<$0.01`), a blank
+
+[sheet]
+# The immersive character sheet A (ADR-0052, ADR-0053, Arc 20).
+portrait         = "12 x 6"   # cells × lines, half blocks (two pixels a cell); ascii a text box;
+                               # the full sheet's, and the narrow `I`'s from 80 columns (I33)
+reduced_portrait = "4 x 2"    # sampled from the same art, inline with the title: the detail pane's
+                               # compact forms and the narrow `I` below 80 columns
+label_column     = 6          # the compact sheet's section labels (`Stats`, `Quest`); continuations
+                               # indent 2
+stats_table_min  = 80         # from this width the compact Stats is a two-column label/value table;
+                               # below it, one pair per line; unknowns read `?`, each distinct reason
+                               # said once in a note under the table (I32)
+
+[motion]
+# Immersive only (ADR-0054, Arc 20 slice 6).
+mascot        = "14 x 7"   # cells × lines, half blocks (the toy's 14 × 14 pixels); x + 1 from the list's
+                           # left edge, one clear row above, from 16 list columns; never over a row
+bubble_max    = 30         # the speech bubble's width; 5 text lines at most, else the sprite alone
+footer_tip    = 92         # the tip line under the keycaps from this frame width
+title_gap     = 2          # blank lines between the title's sprite and its block letters (I36)
+
+[rhythm]
+# A selected agent row of a Waiting, Done or Busy agent grows by the same rule, less the worktree
+# it sits under (Arc 18, Q8 (a)); a quiet row is an Idle, Unknown or Dead agent's.
+attention_row = "1 line; the selected one grows a 2nd line (S: always; M: only when cut or badged)"
+quiet_row     = "1 line, never grown"
+crypt_header  = "1 line"
+lineage_row   = "1 line, no blank"            # head + ancestors read as one block
+divider       = "1 line between the sections and the projects, only when a section has a row"
+blank_rows    = 0                             # no row leaves a blank line after itself
+# The gaps between NEEDS YOU and WORKING and before the divider (both themes, ADR-0051, Arc 20)
+# are a row's *lead*, laid out before it by the list, not a blank a row leaves
+# after itself, so blank_rows stays 0; a gap is never selectable and has no hit zone.
+
+[separators]
+inline      = " · "    # glyphs.toml [glyphs.structure] separator, in text.dim
+divider     = "─"      # glyphs.toml [glyphs.structure] divider, repeated across the list, surface.rule
+box_drawing = "divider only"   # the list draws no frame and no column line
+
+[selection]
+# How the selected row is marked, beyond the tint. Moved here out of the theme files: it is a
+# layout decision, not a palette one, so it cannot differ per theme while the gutter is pinned at
+# 2 cells for everything else.
+#   tint    the tint alone — what agentlemancer draws on agent rows, across every line of the row
+#   rail    a "▌" in the gutter, in the Card's own state colour   (designed, not implemented)
+#   marker  "❯ " in the gutter instead of "> "                    (designed, not implemented)
+style = "tint"
+# An unfocused pane keeps its selection: surface.selection steps to surface.selection_idle and
+# the selected title steps back down. The marker never goes — a user who tabbed away must still
+# see where they were (README rule 4).
+
+# --- the row grammar (Arc 18, ADR-0037) -----------------------------------------------------
+# Every row: lead · name or title · fixed-width blocks laid from the RIGHT EDGE leftwards. The
+# name or title takes width - lead - the blocks; every column keeps its last cell blank. S's
+# blocks keep their distance from the edge at every width; M adds blocks to their left. The cells
+# spacing (3 packed in S, 5 spaced in M) is the only thing that moves at 80. Read left to right:
+#   attention row  S:   " g " · title · badge glyphs · [state word] · age (5, state colour)
+#                  M:   " g " · title · badge glyphs · project (16) · harness (4) · reason (24)
+#                       · [state word] · age (5); the worktree, "ψ short", is on the selected
+#                       row's second line (the operator's ruling, 2026-10-24)
+#   agent row      S:   armed mark 0 · Lineage arrow 3 · g 5 · title from 7 · badge glyphs
+#                       · [state word] · age (5; dim on a quiet row)
+#                  M:   the same lead · title · badge glyphs · harness (4) · reason (24, blank on
+#                       a quiet row) · [state word] · age (5)
+#   worktree row   S:   armed mark 0 · arrow 1 · "⌂/ψ" 3 · short name from 5 (+ bare/gone/hidden)
+#                       · cells (3, packed) · "✎" (3) · agent glyphs (5, blank while open)
+#                  M:   the same lead · "↑a ↓b" (10) · "+x −y" (16) · cells (5, spaced)
+#                       · "✎" (3) · agent glyphs (5)
+#   project header      "▾ "/"▸ " at 0 · pill (+ listing mark, hidden) · counts "◆n ✓m ◐k", each
+#                       only when non-zero, one block right-aligned against the edge, as wide as
+#                       its text
+#   folded ancestor     indent · "> "/"  " · "└ " · title · "Dead · superseded", one block
+#                       right-aligned against the edge
+#   A worktree row's arrow is drawn only when an agent row would be drawn under it open, an agent
+#   row's only when its Card has a folded ancestor that would be drawn (both after `.`; Arc 18).
+#   [state word]: under per_state = false only (R15), one block in S and M alike, as wide as the
+#   widest state label of the active vocabulary plus its blank, the word right-aligned in it.
+#   Badge glyphs: one cell per badge, out of the title.
+
+[worktree_row]
+cells_s      = 3   # development · review · merge, packed (Y14)
+cells_m      = 5   # one blank between them
+glyph_column = 5   # one state glyph per agent, most urgent first; above 5 `ggg+9`..`g+1k+` (R4)
+# The name has no cap (R2): it takes what the blocks leave.
+
+# --- shed order, least protected first --------------------------------------------------
+# What gives way as the list narrows. Below 30 the promise runs out and the rule becomes:
+# truncate, never lie. Every string ends in "…" the moment it loses a character.
+
+[shed]
+s = [
+  # The blocks are fixed; the title takes what the age, the state word (per_state = false) and
+  # the badge glyphs leave.
+  { step = 1, drops = "title, truncated" },
+  # Below what the blocks need, the row is cut at its right edge.
+  { step = 2, drops = "age" },
+]
+m = [
+  # No shed order: every block (worktree, harness, reason, state word, age) is a fixed width, so
+  # the title alone gives way.
+  { step = 1, drops = "title, truncated" },
+]
+worktree = [
+  # The blocks (M's ↑↓ and lines, the cells, ✎, the glyph column) never shrink; the name takes
+  # the rest, its bare/gone/hidden marks reserved before it, so it gives way first.
+  { step = 1, drops = "worktree name, truncated" },
+  # Below what the blocks need, the row is cut at the list's right edge: the glyph column first,
+  # then ✎, then the cells.
+  { step = 2, drops = "glyph column" },
+  { step = 3, drops = "✎, then the cells" },
+]
+folded_ancestor = [
+  # The title gives way first while it keeps 12 cells; below that the block sheds (ADR-0012).
+  { step = 1, drops = "title, truncated to 12 cells" },
+  { step = 2, drops = "superseded word" },
+  { step = 3, drops = "state label" },
+]
+# A cut title or reason is shown whole on the selected row's second line — a Waiting, Done or Busy
+# agent's attention row or agent row, wherever it is listed (Arc 18, Q8 (a)).
+
+[title_line]
+# The title truncates against its own column, always on the last cell, so "there is more here"
+# survives.
+line     = 1
+truncate = "always the last cell, so \"there is more here\" survives"
+
+# Vertical is not a band. A pane 6 rows tall shows a few rows and the footer; the list scrolls,
+# the footer never does, and "… n more" is a line of its own rather than a grown row cut in half.
+# The Finder keeps its query line, its count line and its key line at every height — cards are
+# what give.
+
+[crypt_header]
+expanded  = "▾"           # glyphs.toml [glyphs.structure] fold_open
+collapsed = "▸"           # fold_closed — a different glyph, not a different colour
+counts    = ["waiting", "done", "busy"]   # the tier's state glyph + count, in the state colour,
+                                          # each only when non-zero (R7); no "(N)"; one
+                                          # block against the right edge (Arc 18 R16)
+
+[crypt_rollup]
+# Implemented by Arc 17 as the project header's counts (R7, [crypt_header] above): shown
+# on every header, collapsed or not. Collapsing a Crypt says you do not want to look at it. It
+# does not say you are willing to miss a Waiting Session.
+deferred = false
+shows    = ["waiting", "done", "busy"]   # glyph + count, in the state colour
+hides    = ["idle", "dead", "unknown"]
+order    = "waiting first"
+
+[lineage]
+# Corrected against `render::draw_folded_card` and `view::rows`, which are the reality.
+head_badge     = "≡ on the head's row; \"lineage: N\" in its words (the selected row's 2nd line, I)"
+row_marker     = "└ "     # glyphs.toml [glyphs.structure] lineage_row
+row_marker_col = 2        # the two gutter cells first, then the marker
+row_title_col  = 4        # so an ancestor's title lines up with its head's title
+row_lines      = 1        # ONE line: title, then "Dead · superseded" against the right edge;
+                          # the block sheds below 12 title cells (Arc 18, R16)
+blank_rows     = 0        # head + ancestors read as one block
+order          = "nearest ancestor first"    # Card::lineage.folded's own order
+title_style    = "text.secondary"
+folded         = true     # the shipped default: `lineage_expanded` starts empty, and an empty
+                          # set means every fold is closed. `space` on the head's agent row, or
+                          # a click on its arrow, opens one.
+follows_head   = "right after the head's agent row under its worktree, never after its attention row (Arc 18 R5)"
+# Only a **Dead** ancestor is ever folded. A living Superseded Session keeps its own full Card,
+# and a buried one is neither folded nor counted — so the lineage badge counts rows actually
+# hidden. A live Session sharing a head's identity is not lineage at all: it is contested, it
+# wears role.alert, and it keeps its own Card.

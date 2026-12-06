@@ -1,0 +1,45 @@
+                                                                             
+                                                                             
+⏺ Config parses cleanly and the plugin loads without error. Here's what      
+  changed in ~/.wezterm.lua:                                                 
+                                                                             
+  What it does now                                                           
+  - F5 — saves the entire current workspace (all                             
+  windows/tabs/panes/splits/cwd) to disk, with a toast confirming it saved.  
+  - F8 — opens a fuzzy picker over everything you've saved (workspaces,      
+  windows, or tabs) and restores your pick — panes come back split the same  
+  way, in the same directories.                                              
+                                                                             
+  Design choices worth knowing about:                                        
+  - I set restore_text = false, so pane scrollback text is not written to the
+  save files — only layout/cwd. The plugin's default behavior dumps visible  
+  pane text into plaintext state files on disk, which can leak secrets       
+  (tokens, env output, etc.) that happened to be on screen. Layout restore   
+  doesn't need that text at all.                                             
+  - No autosave and no auto-restore-on-launch — purely manual                
+  quicksave/quickload like you asked. If you want it to also auto-restore    
+  your last session every time WezTerm starts (via gui-startup) or autosave  
+  every N minutes (periodic_save), say the word and I'll add it — but be     
+  aware auto-restore-on-launch means WezTerm never really "starts fresh"     
+  unless you explicitly close it out.                                        
+  - One caveat inherent to the plugin: it restores layout and cwd, not       
+  running processes — an hx or nvim you had open reopens as a fresh shell in 
+  the same directory, not with the editor still running.                     
+  - Heads-up: this plugin (MLFlexer/resurrect.wezterm) was archived by its   
+  maintainer in May 2026 (PhD focus, no more updates) but still works fine as
+  pinned to that GitHub URL — just know it won't receive future fixes unless 
+  you point at a fork later.                                                 
+                                                                             
+  Reload with CMD+SHIFT+R to pick it up.                                     
+                                                                             
+✻ Brewed for 1m 20s                                                          
+                                                                             
+※ recap: We fixed accidental-quit risk and added game-style                  
+  quicksave/quickload (F5/F8) for your WezTerm window layouts. Config is     
+  validated; next step is to reload WezTerm (CMD+SHIFT+R) to activate the    
+  changes. (disable recaps in /config)                                       
+                                                                             
+────────────────────────────────────────────── wezterm-layout-save-restore ──
+❯ reload wezterm and test F5/F8                                              
+─────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents                        

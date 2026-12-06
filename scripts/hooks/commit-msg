@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuses a commit message that names a machine, an account or a private address: a message is
+# history too (scripts/identity_census.py). Enable once per clone: git config core.hooksPath scripts/hooks
+exec python3 "$(git rev-parse --show-toplevel)/scripts/identity_census.py" --message "$1"

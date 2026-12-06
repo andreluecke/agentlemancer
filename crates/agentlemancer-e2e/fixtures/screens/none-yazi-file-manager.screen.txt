@@ -1,0 +1,45 @@
+~                                                                                                                                                                                  
+  sampleuser       │  .npm                                                                                 │local wezterm = require 'wezterm'                                  
+   Shared            │  .oh-my-zsh                                                                           │local resurrect = wezterm.plugin.require 'https://github.com/MLFle 
+   .localized        │  .opencode                                                                            │                                                                   
+                      │  .pi                                                                                  │local config = wezterm.config_builder()                            
+                      │  .rustup                                                                              │                                                                   
+                      │  .ssh                                                                                 │-- Don't persist pane scrollback text into the saved-state files o 
+                      │  .Trash                                                                               │-- it can contain secrets (tokens, env dumps, etc.) pasted or prin 
+                      │  .vim                                                                                 │-- a session. Layout (splits, panes, cwd) is still saved either wa 
+                      │  .vscode                                                                              │local resurrect_restore_opts = {                                   
+                      │  .zsh_sessions                                                                        │  relative = true,                                                 
+                      │  Applications                                                                         │  restore_text = false,                                            
+                      │  Desktop                                                                              │  on_pane_restore = resurrect.tab_state.default_on_pane_restore,   
+                      │  Documents                                                                            │}                                                                  
+                      │  Downloads                                                                            │                                                                   
+                      │  git                                                                                  │local function unescape_uri(s)                                     
+                      │  Google Drive -> /Users/sampleuser/Library/CloudStorage/GoogleDrive-user@example.com… │  return (s:gsub('%%(%x%x)', function(hex)                         
+                      │  GoPro                                                                                │    return string.char(tonumber(hex, 16))                          
+                      │  Jts                                                                                  │  end))                                                            
+                      │  Library                                                                              │end                                                                
+                      │  Movies                                                                               │                                                                   
+                      │  Music                                                                                │local function file_exists(path)                                   
+                      │  ntws                                                                                 │  local file = io.open(path, 'r')                                  
+                      │  Pictures                                                                             │  if file then                                                     
+                      │  playwright_profile                                                                   │    file:close()                                                   
+                      │  Public                                                                               │    return true                                                    
+                      │  .bash_history                                                                        │  end                                                              
+                      │  .CFUserTextEncoding                                                                  │  return false                                                     
+                      │  .claude.json                                                                         │end                                                                
+                      │  .claude.json.backup                                                                  │                                                                   
+                      │  .DS_Store                                                                            │local function dirname(path)                                       
+                      │  .gitconfig                                                                           │  return path:match('^(.+)/[^/]+$') or wezterm.home_dir            
+                      │  .hwid                                                                                │end                                                                
+                      │  .p10k.zsh                                                                            │                                                                   
+                      │  .profile                                                                             │local function path_from_cwd_uri(cwd_uri)                          
+                      │  .tcshrc                                                                              │  if not cwd_uri then                                              
+                      │  .viminfo                                                                             │    return nil                                                     
+                      │ .wezterm.lua                                                                        │  end                                                              
+                      │  .zcompdump-sample-macbook-air-x1-5.9                                                 │                                                                   
+                      │  .zcompdump-sample-macbook-air-x1-5.9.zwc                                             │  if type(cwd_uri) == 'userdata' and cwd_uri.scheme == 'file' then 
+                      │  .zsh_history                                                                         │    local local_hosts = {                                          
+                      │  .zshenv                                                                              │      [''] = true,                                                 
+                      │  .zshrc                                                                               │      localhost = true,                                            
+                      │  .zshrc.pre-oh-my-zsh                                                                 │      [wezterm.hostname()] = true,                                 
+ NOR  8.7K  .wezterm.lua                                                                                                                              -rw-r--r--  88%  44/50 

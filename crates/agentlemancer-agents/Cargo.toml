@@ -1,0 +1,25 @@
+[package]
+name = "agentlemancer-agents"
+description = "The Adapter seam's three production adapters: Claude Code, opencode and omp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+agentlemancer-core = { path = "../agentlemancer-core" }
+serde_json.workspace = true
+rusqlite.workspace = true
+thiserror.workspace = true
+jsonc-parser.workspace = true
+yaml-rust2.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+# The one executable writer (`ETXTBSY`-safe) and the zombie-aware liveness probe.
+agentlemancer-testkit = { path = "../agentlemancer-testkit" }
+
+[lints]
+workspace = true

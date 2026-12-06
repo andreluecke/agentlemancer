@@ -1,0 +1,18 @@
+# Claude Code 2.1.303 status file `~/.claude/sessions/<pid>.json`: its three states around a refusal (D7 run 5)
+#
+# captured   2026-10-20, private wezterm-mux-server 20260917-114457-b09b56c2 under bwrap,
+#            `wezterm cli get-text` (plain), sandbox HOME
+# claude     Claude Code v2.1.303, model LOCAL (vLLM), medium effort, manual permission mode,
+#            cwd /tmp/D7DeniedPermission/sb/work (sandbox)
+# pane title "✳ Claude Code" (the title cannot tell a dialog from a free prompt)
+#
+# Sampled every 0.5 s by the D7 sandbox recorder, which kept `status`, `statusUpdatedAt` and
+# `waitingFor` (`/tmp/D7DeniedPermission/evidence/status-samples-run5.json`); the `sessionId` is
+# the run's own. Other keys the file may carry were not recorded, so each line below holds
+# exactly the sampled keys. The refusal's marker record is stamped 1792515897556; the file went
+# `idle` 42 ms later. One JSON object per line: busy, waiting, idle.
+#
+# ---------------------------------------------------------------------------
+{"sessionId":"8e59949e-a2f5-4cc6-8a60-cc553f0061fc","status":"busy","statusUpdatedAt":1792515885945}
+{"sessionId":"8e59949e-a2f5-4cc6-8a60-cc553f0061fc","status":"waiting","statusUpdatedAt":1792515890162,"waitingFor":"permission prompt"}
+{"sessionId":"8e59949e-a2f5-4cc6-8a60-cc553f0061fc","status":"idle","statusUpdatedAt":1792515897598}

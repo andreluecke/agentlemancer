@@ -1,0 +1,85 @@
+{
+ "omp": "omp/18.6.0",
+ "steps": [
+  {
+   "scenario": "fresh-before-prompt",
+   "expect": "none",
+   "open": [],
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360"
+  },
+  {
+   "scenario": "after-first-reply",
+   "expect": "none",
+   "open": [],
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360"
+  },
+  {
+   "scenario": "after-second-reply",
+   "expect": "owns-current",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T06-36-36-098Z_01a10ac7-4d82-7555-9b46-49fdec801360.jsonl"
+   ],
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360"
+  },
+  {
+   "scenario": "after-rename",
+   "expect": "owns-current",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T06-36-36-098Z_01a10ac7-4d82-7555-9b46-49fdec801360.jsonl"
+   ],
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360"
+  },
+  {
+   "scenario": "after-new-session",
+   "expect": "owns-current",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T06-36-36-855Z_01a10ac7-5077-7481-904e-6c6df69fc987.jsonl"
+   ],
+   "session": "01a10ac7-5077-7481-904e-6c6df69fc987"
+  },
+  {
+   "scenario": "after-switch-before-reply",
+   "expect": "none",
+   "open": [],
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360"
+  },
+  {
+   "scenario": "after-switch-reply",
+   "expect": "owns-current",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T06-36-36-098Z_01a10ac7-4d82-7555-9b46-49fdec801360.jsonl"
+   ],
+   "session": "01a10ac7-4d82-7555-9b46-49fdec801360"
+  },
+  {
+   "scenario": "after-branch-before-reply",
+   "expect": "none",
+   "open": [],
+   "session": "01a10ac7-51e6-73fc-8555-175201aa2691"
+  },
+  {
+   "scenario": "after-branch-replies",
+   "expect": "owns-current",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T06-36-37-222Z_01a10ac7-51e6-73fc-8555-175201aa2691.jsonl"
+   ],
+   "session": "01a10ac7-51e6-73fc-8555-175201aa2691"
+  },
+  {
+   "scenario": "after-fork-before-reply",
+   "expect": "none",
+   "open": [],
+   "session": "01a10ac7-5489-76dc-867e-c9c216513fce"
+  },
+  {
+   "scenario": "after-task-subagent",
+   "expect": "owns-current",
+   "open": [
+    "sessions/-tmp-proj/2026-10-05T06-36-37-897Z_01a10ac7-5489-76dc-867e-c9c216513fce.jsonl",
+    "sessions/-tmp-proj/2026-10-05T06-36-37-897Z_01a10ac7-5489-76dc-867e-c9c216513fce/ZetaReply.jsonl"
+   ],
+   "session": "01a10ac7-5489-76dc-867e-c9c216513fce"
+  }
+ ],
+ "captured": "same run as extension-records.json; open = depth-2/3 .jsonl fds of the rpc pid, relative to the agent root"
+}

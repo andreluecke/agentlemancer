@@ -1,0 +1,66 @@
+{
+  "opencode": "1.18.29",
+  "captured": "2026-10-28",
+  "platform": "Linux x86_64",
+  "method": "the installed `opencode` 1.18.29 run as `opencode debug config` under a private HOME and XDG roots (OPENCODE_TEST_MANAGED_CONFIG_DIR for the managed directory), a git repository with the Session's folder two directories deep, every layer's file holding provider.p.models.m.limit.context = a distinct number (output 1 so the per-file schema is satisfied); the effective number was read, the file that supplied it removed, and the run repeated until no layer was left. The sequences below are the winners in the order they appeared. Cross-checked against packages/opencode/src/config/config.ts and paths.ts at tag v1.18.29.",
+  "layers_lowest_to_highest": [
+    "global/config.json",
+    "global/opencode.json",
+    "global/opencode.jsonc",
+    "env/OPENCODE_CONFIG",
+    "project/outer/opencode.json",
+    "project/outer/opencode.jsonc",
+    "project/mid/opencode.json",
+    "project/mid/opencode.jsonc",
+    "project/inner/opencode.json",
+    "project/inner/opencode.jsonc",
+    "dot/inner/opencode.json",
+    "dot/inner/opencode.jsonc",
+    "dot/mid/opencode.json",
+    "dot/mid/opencode.jsonc",
+    "dot/outer/opencode.json",
+    "dot/outer/opencode.jsonc",
+    "home/opencode.json",
+    "home/opencode.jsonc",
+    "env/OPENCODE_CONFIG_DIR/opencode.json",
+    "env/OPENCODE_CONFIG_DIR/opencode.jsonc",
+    "env/OPENCODE_CONFIG_CONTENT",
+    "managed/opencode.json",
+    "managed/opencode.jsonc"
+  ],
+  "measured_peel_runs": [
+    {
+      "layers": "global x3, OPENCODE_CONFIG, project outer/mid/inner x2, dot outer/mid/inner x2, managed",
+      "winner_first": [
+        "managed/opencode.json",
+        "dot/outer/opencode.jsonc",
+        "dot/outer/opencode.json",
+        "dot/mid/opencode.jsonc",
+        "dot/mid/opencode.json",
+        "dot/inner/opencode.jsonc",
+        "dot/inner/opencode.json",
+        "project/inner/opencode.jsonc",
+        "project/inner/opencode.json",
+        "project/mid/opencode.jsonc",
+        "project/mid/opencode.json",
+        "project/outer/opencode.jsonc",
+        "project/outer/opencode.json",
+        "env/OPENCODE_CONFIG",
+        "global/opencode.jsonc",
+        "global/opencode.json",
+        "global/config.json"
+      ]
+    },
+    {
+      "layers": "home .opencode, OPENCODE_CONFIG_DIR, project dot inner, project file mid",
+      "winner_first": ["env/OPENCODE_CONFIG_DIR/opencode.json", "home/opencode.jsonc", "dot/inner/opencode.json", "project/mid/opencode.json"]
+    },
+    {
+      "layers": "OPENCODE_CONFIG_CONTENT, OPENCODE_CONFIG_DIR, dot inner, managed",
+      "winner_first": ["managed/opencode.json", "env/OPENCODE_CONFIG_CONTENT", "env/OPENCODE_CONFIG_DIR/opencode.json", "dot/inner/opencode.json"]
+    }
+  ],
+  "merge": "deep: a higher layer that names the model without limit.context leaves the lower layer's value (measured: 55 stayed); a context of 0 wins and is the effective 0 (measured: 0); a JSONC file with comments and trailing commas is read (measured: 123)",
+  "project_root": "the nearest ancestor holding .git; a linked git worktree is its own root (a file in the main checkout or above the worktree is ignored, measured); with no repository the walk reaches the filesystem root (measured)",
+  "not_observable": ["the remote .well-known and account layers (network)", "macOS managed preferences", "opencode's own environment when it differs from the cockpit's"]
+}

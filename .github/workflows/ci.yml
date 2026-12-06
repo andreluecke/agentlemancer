@@ -1,0 +1,264 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The job only reads the repository. Nothing it runs needs to write to it.
+permissions:
+  contents: read
+
+# A second push to the same branch cancels the first: nothing here is a deploy, so the only run
+# worth finishing is the newest one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # The runner's disk filled during `cargo test` (`No space left on device`, measured on runs from
+  # 2026-10-21 to 2026-11-16): the workspace's test binaries with full debug info outgrew the
+  # free space of the hosted image. Line tables keep panic locations and backtraces readable at a
+  # fraction of the size; incremental state is never reused on a fresh runner.
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  CARGO_PROFILE_TEST_DEBUG: line-tables-only
+  CARGO_INCREMENTAL: "0"
+
+# GitHub CI runs the fast, hermetic unit gate only. The end-to-end journeys are **not** here on
+# purpose (decided 2026-09-09): they drive a real WezTerm mux and must run one at a time
+# (`--test-threads=1`, shared mux state), and on GitHub's free 2-core runner every `wezterm cli`
+# and mux operation carries a large fixed latency — the full 75-journey suite ran past 274 minutes
+# there while finishing in ~2 minutes locally in the same Docker image. So the e2e suite is a
+# **local gate**, run around a merge, not a hosted job: see `docker/README.md` and
+# `scripts/e2e-local.sh`. The code stays guarded — the maintainer runs the e2e image before and
+# after every squash-merge to `main` — without paying hours of hosted-runner time for a run the
+# free runner cannot finish.
+
+jobs:
+  gate:
+    # The standard gate (locally, `scripts/battery-test.sh`): compile, test, zero clippy warnings,
+    # formatted. Fast and hermetic — `cargo test --workspace` never runs the e2e journeys, which
+    # are `#[ignore]`d.
+    name: check / test / clippy / fmt
+    runs-on: ubuntu-latest
+    steps:
+      # Every action is pinned to a full commit SHA, with the release tag in a comment: a tag
+      # can be moved to other code, a commit cannot. The token is not persisted into `.git/config`,
+      # so no later step (a build script included) can read it; the history scans need only the
+      # full clone.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # No machine, account or private address in the tracked tree (scripts/identity_census.py).
+      # The denylist is a repository secret, because the list itself is what it guards, so this
+      # step runs before any other action can touch the runner. A push to the upstream repository
+      # must have it; a fork has no such secret, and a pull request from a fork gets no secrets, so
+      # both run the generic classes and say so in their log.
+      - name: Identity census
+        env:
+          IDENTITY_DENYLIST: ${{ secrets.IDENTITY_DENYLIST }}
+          REQUIRE: ${{ github.event_name == 'push' && github.repository == 'andreluecke/agentlemancer' && '--require-denylist' || '' }}
+        run: python3 scripts/identity_census.py ${REQUIRE:+"$REQUIRE"}
+
+      - name: Identity census over the history
+        env:
+          IDENTITY_DENYLIST: ${{ secrets.IDENTITY_DENYLIST }}
+          REQUIRE: ${{ github.event_name == 'push' && github.repository == 'andreluecke/agentlemancer' && '--require-denylist' || '' }}
+        run: python3 scripts/identity_census.py --history ${REQUIRE:+"$REQUIRE"}
+
+      # `.arc/` holds local run records. They are never committed to main, so a tracked one is
+      # refused here as well as by the pre-commit hook.
+      - name: No run records on main
+        run: |
+          if git ls-files --error-unmatch .arc >/dev/null 2>&1; then
+            echo "::error::.arc/ is tracked; .arc/ holds local run records and is never committed to main"
+            git ls-files .arc | head -20
+            exit 1
+          fi
+
+      # CI never builds the end-to-end image, so a crate added to the workspace and not to the
+      # image's manifest-copy step breaks only `scripts/e2e-local.sh`. Every crate's Cargo.toml
+      # must be copied there.
+      - name: Every crate in the e2e image
+        run: |
+          missing=0
+          for manifest in crates/*/Cargo.toml; do
+            if ! grep -qF " $manifest " docker/e2e.Dockerfile; then
+              echo "::error::docker/e2e.Dockerfile does not copy $manifest"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Install the toolchain
+        run: rustup component add clippy rustfmt
+
+      # `/bin/zsh` is a requirement of the program, not of the tests: every agent spawn execs
+      # through `/bin/zsh -l -i -c` (ADR-0010) and every Spell through `/bin/zsh -l -c`
+      # (ADR-0023), and `agentlemancer-system`'s Spell contract tests run real children through it.
+      # The runner image has no zsh; without this step twelve of them fail with "No such file or
+      # directory" (measured 2026-09-06). `/bin` is `/usr/bin` on this image, so the package lands
+      # at the absolute path agentlemancer uses — asserted, not assumed.
+      - name: Install zsh
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zsh
+          test -x /bin/zsh
+
+      # Four test binaries of `agentlemancer-agents` run the generated opencode plugin and omp
+      # extension under `node`; without it they fail rather than skip. Installed explicitly, so the
+      # requirement does not rest on what the runner image happens to ship.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - run: cargo check --workspace --locked
+      - run: cargo test --workspace --locked
+      # Warnings are fixed in the change that surfaces them (PRINCIPLES.md), so a warning is a
+      # failure here. `--all-targets` includes the test targets the plain gate leaves out.
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo fmt --all --check
+      # The e2e probe reads `AGENTLEMANCER_E2E_*` variables and lets them steer the clock and the
+      # trace sink; it belongs in debug builds only. A shipped release binary that so much as
+      # names one of those variables carries it, so the gate fails.
+      - name: No e2e probe in a release build
+        run: |
+          cargo build --release -p agentlemancer --locked
+          ! grep -aq AGENTLEMANCER_E2E_ target/release/agentlemancer
+
+      - name: Install gitleaks 8.30.1
+        env:
+          VERSION: 8.30.1
+        run: |
+          # The asset must keep its published NAME on disk: `sha256sum --check` reads the
+          # filename out of the checksum line and opens that path. Saving it as
+          # `gitleaks.tar.gz` made the check look for a file that did not exist, which is how
+          # this step failed on its first real run (CI 34766998773) while every local scan was
+          # green: a local gitleaks comes from a package manager and never exercises this path.
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          ASSET="gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl --fail --location --output "$RUNNER_TEMP/$ASSET" "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/${ASSET}"
+          curl --fail --location --output "$RUNNER_TEMP/gitleaks-checksums.txt" "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_checksums.txt"
+          test "$(awk -v asset="$ASSET" '$2 == asset { count++ } END { print count + 0 }' "$RUNNER_TEMP/gitleaks-checksums.txt")" -eq 1
+          awk -v asset="$ASSET" '$2 == asset' "$RUNNER_TEMP/gitleaks-checksums.txt" > "$RUNNER_TEMP/gitleaks-checksum"
+          (cd "$RUNNER_TEMP" && sha256sum --check gitleaks-checksum)
+          tar -xzf "$RUNNER_TEMP/$ASSET" -C "$RUNNER_TEMP/gitleaks" gitleaks
+          test "$("$RUNNER_TEMP/gitleaks/gitleaks" version)" = "$VERSION"
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+
+      - name: Guard target exclusion across the index and history
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          import sys
+
+          def checked(*args):
+              return subprocess.run(args, check=True, capture_output=True).stdout
+
+          def target_paths(raw):
+              return [path for path in raw.split(b"\0") if b"target" in path.split(b"/")]
+
+          found = target_paths(checked("git", "ls-files", "-z"))
+          for commit in checked("git", "rev-list", "--all").splitlines():
+              found.extend(target_paths(checked("git", "ls-tree", "-r", "-z", "--name-only", commit)))
+          if found:
+              print("tracked target path found in index or history", file=sys.stderr)
+              raise SystemExit(1)
+          print("target exclusion guard passed")
+          PY
+
+      - name: Scan Git history with gitleaks
+        run: gitleaks git --config .gitleaks.toml --redact --no-banner --log-opts=--all .
+
+      - name: Scan the working tree with gitleaks
+        run: gitleaks dir --config .gitleaks.toml --redact --no-banner .
+
+      - name: Install cargo-audit 0.22.2
+        id: install_audit
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          cargo install cargo-audit --version 0.22.2 --locked
+          test "$(cargo audit --version)" = "cargo-audit-audit 0.22.2"
+
+      - name: Report dependency advisories
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          SETUP_OUTCOME: ${{ steps.install_audit.outcome }}
+        run: |
+          if [ "$SETUP_OUTCOME" != success ]; then
+            echo "report unavailable: installation failed"
+            exit 1
+          fi
+          cargo audit
+
+      # `cargo audit` above only reports (deny.toml says why). From here on the steps block: cargo-deny
+      # is the dependency gate for advisories, licences, bans and sources, as `deny.toml` and
+      # CONTRIBUTING.md state.
+      - name: Install cargo-deny 0.20.2
+        if: ${{ !cancelled() }}
+        run: |
+          cargo install cargo-deny --version 0.20.2 --locked
+          test "$(cargo deny --version)" = "cargo-deny 0.20.2"
+
+      - name: Check advisory acceptance hygiene
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt
+          import re
+          import sys
+          import tomllib
+
+          # An accepted advisory must never become permanent. This gate was introduced against
+          # three named acceptances with a fixed expiry; all three were later discharged, so the
+          # list is now empty and the gate became general: it no longer knows any advisory id, and
+          # instead holds whatever is accepted to a shape that expires. An empty list passes --
+          # that is the healthy state, not a bypass.
+
+          def fail(message):
+              print(message, file=sys.stderr)
+              raise SystemExit(1)
+
+          with open("deny.toml", "rb") as source:
+              entries = tomllib.load(source)["advisories"]["ignore"]
+          if not isinstance(entries, list):
+              fail("advisories.ignore must be a list")
+          if any(not isinstance(e, dict) or set(e) != {"id", "reason"} for e in entries):
+              fail("each acceptance must be exactly {id, reason}")
+          ids = [e["id"] for e in entries]
+          if len(set(ids)) != len(ids):
+              fail("duplicate advisory acceptance")
+          today = dt.datetime.now(dt.timezone.utc).date()
+          for entry in entries:
+              match = re.fullmatch(
+                  r"expires=(\d{4}-\d{2}-\d{2}); remedy=(.+?); owner=(.+?); .+",
+                  entry["reason"],
+              )
+              if match is None:
+                  fail(
+                      "acceptance "
+                      + entry["id"]
+                      + " must read 'expires=YYYY-MM-DD; remedy=...; owner=...; <why>'"
+                  )
+              expiry = dt.date.fromisoformat(match[1])
+              if today >= expiry:
+                  fail("advisory acceptance expired: " + entry["id"])
+              if (expiry - today).days > 120:
+                  fail("advisory acceptance expiry too distant: " + entry["id"])
+          if not entries:
+              print("no advisory acceptances outstanding")
+          else:
+              for entry in entries:
+                  print("accepted " + entry["id"] + ": " + entry["reason"])
+          PY
+
+      - name: Check dependency policy
+        if: ${{ !cancelled() }}
+        run: cargo deny --locked check

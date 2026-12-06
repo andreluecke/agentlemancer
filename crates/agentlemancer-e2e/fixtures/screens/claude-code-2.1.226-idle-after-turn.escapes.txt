@@ -1,0 +1,46 @@
+
+
+[38:2::255:255:255m⏺[39m Config parses cleanly and the plugin loads without error. Here's what
+  changed in [38:2::177:185:249m]8;;opencode-file:~/.wezterm.lua:\~/.wezterm.lua[39m]8;;opencode-file:~/.wezterm.lua:\:]8;;\
+
+  (B[0;1mWhat it does now(B[0m
+  - [38:2::177:185:249mF5[39m — saves the entire current workspace (all
+  ]8;;opencode-file:windows/tabs/panes/splits/cwd\windows/tabs/panes/splits/cwd]8;;\) to disk, with a toast confirming it saved.
+  - [38:2::177:185:249mF8[39m — opens a fuzzy picker over everything you've saved (workspaces,
+  windows, or tabs) and restores your pick — panes come back split the same
+  way, in the same directories.
+
+  (B[0;1mDesign choices worth knowing about:(B[0m
+  - I set [38:2::177:185:249mrestore_text = false[39m, so pane (B[0m[3mscrollback text(B[0m is not written to the
+  save files — only ]8;;opencode-file:layout/cwd.\layout/cwd.]8;;\ The plugin's default behavior dumps visible
+  pane text into plaintext state files on disk, which can leak secrets
+  (tokens, env output, etc.) that happened to be on screen. Layout restore
+  doesn't need that text at all.
+  - No autosave and no auto-restore-on-launch — purely manual
+  ]8;;opencode-file:quicksave/quickload\quicksave/quickload]8;;\ like you asked. If you want it to also auto-restore
+  your last session every time WezTerm starts (via [38:2::177:185:249mgui-startup[39m) or autosave
+  every N minutes ([38:2::177:185:249mperiodic_save[39m), say the word and I'll add it — but be
+  aware auto-restore-on-launch means WezTerm never really "starts fresh"
+  unless you explicitly close it out.
+  - One caveat inherent to the plugin: it restores layout and cwd, not
+  running processes — an [38:2::177:185:249mhx[39m or [38:2::177:185:249mnvim[39m you had open reopens as a fresh shell in
+  the same directory, not with the editor still running.
+  - Heads-up: this plugin ([38:2::177:185:249m]8;;opencode-file:MLFlexer/resurrect.wezterm\MLFlexer/resurrect.wezterm[39m]8;;\) was archived by its
+  maintainer in May 2026 (PhD focus, no more updates) but still works fine as
+  pinned to that GitHub URL — just know it won't receive future fixes unless
+  you point at a fork later.
+
+  Reload with [38:2::177:185:249mCMD+SHIFT+R[39m to pick it up.
+
+[38:2::153:153:153m✻[39m [38:2::153:153:153mBrewed for 1m 20s[39m
+
+[38:2::153:153:153m※[39m (B[0;1m[38:2::153:153:153mrecap: (B[0m[3m[38:2::153:153:153mWe fixed accidental-quit risk and added game-style (B[0m
+  (B[0m[3m[38:2::153:153:153m]8;;opencode-file:quicksave/quickload\quicksave/quickload]8;;\ (]8;;opencode-file:F5/F8\F5/F8]8;;\) for your WezTerm window layouts. Config is (B[0m
+  (B[0m[3m[38:2::153:153:153mvalidated; next step is to reload WezTerm (CMD+SHIFT+R) to activate the (B[0m
+  (B[0m[3m[38:2::153:153:153mchanges. (disable recaps in ]8;;opencode-file:/config\/config]8;;\)(B[0m
+
+[38:2::8:145:178m──────────────────────────────────────────────[38:2::0:0:0m[48:2::8:145:178m wezterm-layout-save-restore [38:2::8:145:178m[49m──
+[39m❯ (B[0;2mreload wezterm and test ]8;;opencode-file:F5/F8\F5/F8(B[0m]8;;\
+[38:2::8:145:178m─────────────────────────────────────────────────────────────────────────────
+[39m  [38:2::255:193:7m⏵⏵ auto mode on[38:2::153:153:153m (shift+tab to cycle) · ← for agents[39m
+

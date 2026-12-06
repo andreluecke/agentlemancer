@@ -1,0 +1,3 @@
+{"type":"launched"}
+{"type":"started","key":"v2:9291afe3203431445f5257274b559530245ea85d1478adf0e97ede08ba01b6e8","agentId":"a8bf0f7bbd9180a3b","label":"sleeper"}
+{"type":"result","key":"v2:9291afe3203431445f5257274b559530245ea85d1478adf0e97ede08ba01b6e8","agentId":"a8bf0f7bbd9180a3b","result":"\n\nThe `arc21-sleep` workflow could not be launched: this session's harness exposes no Workflow tool (it is not among the loaded tools, and ToolSearch for `select:Workflow` returned no matches), so there is no way to invoke it by name. Per the request's constraint not to run any other tool, the workflow's steps (a `sleep 40` Bash task) were not performed manually either.\n\nLAUNCH FAILED — Workflow tool unavailable in this environment.","toolsUsed":["ToolSearch","Skill"]}

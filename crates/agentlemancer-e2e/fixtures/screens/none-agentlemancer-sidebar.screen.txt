@@ -1,0 +1,45 @@
+  ▾ agentlemancer (9)                                        
+● This session is being continued from a previous conve…
+  Unknown · cc                                       b x
+                                                        
+● Phrase request: “you come to me”                      
+  Dead · oc                                          b x
+                                                        
+● Quoting phrase request                                
+  Dead · oc                                          b x
+                                                        
+● agentlemancer                                              
+  Dead · cc                                          b x
+                                                        
+● can you fix my wezterm config in ~/.weztermlua such t…
+  Unknown · cc                                       b x
+                                                        
+● we just had a long session where we developed agmance…
+  Dead · cc                                          b x
+                                                        
+● agentlemancer                                              
+  Dead · cc                                          b x
+                                                        
+● can you fix my wezterm config in ~/.weztermlua such t…
+  Unknown · cc                                       b x
+                                                        
+● agentlemancer                                              
+  Dead · cc                                          b x
+                                                        
+  ▾ sampleuser (1)                                      
+● Saying “I'll come to you”                             
+  Dead · oc                                          b x
+                                                        
+                                                        
+                                                        
+                                                        
+                                                        
+                                                        
+                                                        
+                                                        
+                                                        
+                                                        
+                                                        
+                                                        
+                                                        
+j/k move  ? keys  q quit                                

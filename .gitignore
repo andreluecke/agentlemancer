@@ -1,0 +1,6 @@
+/target
+/.claude/settings.local.json
+/.topo
+/.agents/
+/.claude/skills/
+/skills-lock.json

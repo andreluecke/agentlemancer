@@ -1,0 +1,3 @@
+{"type":"launched"}
+{"type":"started","key":"v2:9291afe3203431445f5257274b559530245ea85d1478adf0e97ede08ba01b6e8","agentId":"aff343ab2b59cfacb","label":"sleeper"}
+{"type":"result","key":"v2:9291afe3203431445f5257274b559530245ea85d1478adf0e97ede08ba01b6e8","agentId":"aff343ab2b59cfacb","result":"\n\nDONE","toolsUsed":["Bash","ToolSearch"]}

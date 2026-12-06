@@ -1,0 +1,84 @@
+{
+  "captures": [
+    {
+      "capture": "arc20-l15-capture",
+      "session": "db76f45b-540d-48a3-a8b3-b9ce0809fffc",
+      "transcript": "projects/-work-project-c570b666/db76f45b-540d-48a3-a8b3-b9ce0809fffc.jsonl",
+      "steps": [
+        {
+          "step": 1,
+          "label": "prompt with a Bash tool",
+          "claudeVersion": "2.1.303",
+          "lines": 38
+        },
+        {
+          "step": 2,
+          "label": "timed turn: sleep 4",
+          "claudeVersion": "2.1.303",
+          "lines": 51
+        },
+        {
+          "step": 3,
+          "label": "model change to haiku, one turn",
+          "claudeVersion": "2.1.303",
+          "lines": 76
+        },
+        {
+          "step": 4,
+          "label": "rename",
+          "claudeVersion": "2.1.303",
+          "lines": 81
+        },
+        {
+          "step": 5,
+          "label": "/compact",
+          "claudeVersion": "2.1.303",
+          "lines": 107
+        },
+        {
+          "step": 6,
+          "label": "a turn after /compact",
+          "claudeVersion": "2.1.303",
+          "lines": 140
+        },
+        {
+          "step": 7,
+          "label": "exit (cost-state)",
+          "claudeVersion": "2.1.303",
+          "lines": 143
+        },
+        {
+          "step": 8,
+          "label": "resumed, a turn with a tool",
+          "claudeVersion": "2.1.312",
+          "lines": 171
+        },
+        {
+          "step": 9,
+          "label": "exit after resume",
+          "claudeVersion": "2.1.312",
+          "lines": 175
+        }
+      ]
+    },
+    {
+      "capture": "arc20-l15-capture-fork",
+      "session": "9dea9fe7-cebc-4cdc-9639-956df669a82e",
+      "transcript": "projects/-work-project-c570b666/9dea9fe7-cebc-4cdc-9639-956df669a82e.jsonl",
+      "steps": [
+        {
+          "step": 1,
+          "label": "fork: first turn",
+          "claudeVersion": "2.1.312",
+          "lines": 73
+        },
+        {
+          "step": 2,
+          "label": "fork: exit",
+          "claudeVersion": "2.1.312",
+          "lines": 77
+        }
+      ]
+    }
+  ]
+}

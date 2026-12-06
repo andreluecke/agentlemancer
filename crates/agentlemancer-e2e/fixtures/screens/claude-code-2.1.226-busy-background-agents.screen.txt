@@ -1,0 +1,45 @@
+                                                                                                                                                                                   
+  So the consolidated wave-18 cut, updated by everything we've learned today:
+  1. Heartbeat + Waiting coverage: PostToolUse heartbeat, PreToolUse(AskUserQuestion) → Waiting, PermissionRequest hook, structured notification_type classification. (Interacts   
+  with the deferred event-file rotation — every-tool-call events raise volume, so rotation/caps likely graduates from deferral into this wave.)
+  2. Legible truth: reason-bearing Unknown (Unknown · no signal 13h), detached badge + Detached refusal reason with honest prose and fresh hint budget, stale-focus-slot notice.
+  3. Status-file demotion: Claude's "busy" status field becomes corroboration-only (it provably goes stale after turns and causes the Idle↔Unknown flap).
+  4. Screen-corroboration spike (the herdr-lite channel): prototype Evidence::Screen with fixture-pinned regexes as an always-fresh tiebreaker — spike first, adopt only if the
+  fixtures prove stable.                                                                                                                                                           
+                                                                                                                                                                                   
+  And wave 19 packages the QA adversary. Say the word and I'll cut the contracts.                                                                                                  
+                                                                                                                                                                                   
+✻ Cogitated for 2m 22s                                                                                                                                                             
+                                                                                                                                                                                   
+❯ okay, let's go                                                                                                                                                                   
+                                                                                                                                                                                   
+⏺ Wave 18 is go. Per our protocol I'm cutting contracts first (Opus), with the screen-corroboration spike running independently in parallel — implementers follow once contracts
+  land. Launching both now:                                                                                                                                                        
+                                                                                                                                                                                   
+⏺ 2 background agents launched (↓ to manage)
+   ├ Wave 18 contracts: hooks, reasons, demotion
+   └ Screen-corroboration spike (Evidence::Screen)                                                                                                                                 
+                                                                                                                                                                                   
+⏺ Wave 18 is underway. Two Opus agents are now working in parallel:                                                                                                                
+                                                                                                                                                                                   
+  1. Contract agent — writing the ADR and contract-level types/tests for the three production workstreams: the hook-set expansion (PostToolUse heartbeat, PreToolUse questionnaire
+  detection, PermissionRequest, structured notification_type classification, plus event-file rotation/caps which graduates from the deferral list since heartbeats multiply        
+  volume), the legible-truth surface (reason-bearing Unknown, detached badge + honest refusal, stale-focus-slot notice), and the status-file demotion. It also produces the
+  file-ownership split for the two Sonnet implementers.
+  2. Spike agent — capturing real screen fixtures from your live panes (strictly read-only: list + get-text only), prototyping the positive-recognition-only screen classifier, and
+  returning an adopt/adopt-narrowly/reject recommendation with stability evidence. Clean-room, herdr untouched.                                                                    
+                                                                                                                                                                                   
+  When the contracts land I'll brief the implementers (Sonnet, per protocol), then reviewers, then run the full gate and commit. The spike's verdict decides whether
+  Evidence::Screen enters wave 18 production scope or gets its own ADR'd follow-up. I'll report as each stage completes.                                                           
+                                                                                                                                                                                   
+✻ Waiting for 2 background agents to finish
+                                                                                                                                                                                   
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── Agent session management and persistence design ──
+❯ 
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents · ↓ to manage
+                                                                                                                                                                                   
+  ⏺ main                                                                                                                                                                           
+  ◯ general-purpose  Inspecting card_second_line in render.rs                                                                                              1m 47s · ↓ 256.6k tokens
+  ◯ general-purpose  Joining pane ttys with ps output                                                                                                       1m 26s · ↓ 39.9k tokens
+  ⧉  card-designs                                                                                                                                                                  

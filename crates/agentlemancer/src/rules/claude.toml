@@ -1,0 +1,292 @@
+# Claude Code rule manifest — MODIFIED FROM herdr's `src/detect/manifests/claude.toml`
+# (herdr, Apache-2.0, commit a124eed7; see NOTICE). Attribution kept, changes named here.
+#
+# This is a REWRITE, not a copy. agentlemancer ships no regex crate (the arc's dependency freeze),
+# so every `regex`/`line_regex` matcher herdr used is rewritten to the shipped literal subset
+# (`contains`, `starts_with`, `line_contains`, `line_starts_with`, `line_ends_with`,
+# `line_equals`, `title_class_prefix`); the per-rule rewrite and the fidelity each one costs is
+# the table in docs/acceptance/attention.feature (criterion 13). One rule, herdr's
+# `osc_progress_idle`, is dropped whole: its `osc_progress` region has no `wezterm cli` source
+# at all. herdr's idle-on-no-match fallback is refused too (intent
+# A5): no match proves nothing here.
+#
+# Compiled in with `include_str!` and parsed by `crates/agentlemancer/src/rules.rs`. Nothing edits
+# this file at runtime and no user-editable rule path exists; a manifest that names an unknown
+# field, region or matcher, breaks a limit, or does not parse is REFUSED WHOLE — the engine then
+# contributes no claim for any Card, and `gentle doctor` names the refusal.
+#
+# Ids, priorities, regions and `visible_*` flags are herdr's, kept so a classification can be
+# compared against what herdr measured. File order is herdr's
+# too, which decides its ties: a later rule replaces an earlier one only on a strictly greater
+# priority. Matchers listed in one gate are ANDed, so a gate states its conjunction of literals
+# under one key instead of nesting a gate per literal.
+#
+# `word` is agentlemancer's own field, not herdr's (Arc 17): the cause a Waiting this rule
+# raises is drawn with — `permission`, `approval`, `question`, `form` or `screen`, and any other
+# word refuses the file whole. Only blocked rules state one; it is never pane text.
+
+id = "claude"
+version = "2026.10.17.1"
+
+# Claude's busy title: a braille spinner glyph (≤ 2.1.227) or ◐/◑/◒/◓ (2.1.228+), then a space —
+# measured live. herdr's `^[\x{2800}-\x{28FF}\x{25D0}-\x{25D3}] ` is the
+# named class instead: the same test with no regex. The highest priority here — a spinner title
+# outranks a visible dialog on the same pane, as herdr measured it.
+[[rules]]
+id = "osc_title_working"
+state = "working"
+priority = 1100
+region = "osc_title"
+visible_working = true
+title_class_prefix = ["spinner"]
+
+# The live turn: the interruptible-mode footer (`⏸ manual mode on · esc to interrupt`), or a
+# thinking spinner line (`✻ Hullaballooing… (7s · ↓ 131 tokens)`, `* Onioning…`, `· Grooving…`).
+# Fidelity lost: herdr wanted the `…` on the spinner's own line and allowed the optional
+# `(12s ·` duration shape; here the `…` is read over the region, which the nine arms widen
+# together.
+[[rules]]
+id = "live_turn_working"
+state = "working"
+priority = 970
+region = "bottom_non_empty_lines(12)"
+visible_working = true
+any = [
+  { line_starts_with = ["⏸"], contains = ["esc to interrupt"] },
+  { line_starts_with = ["⏵"], contains = ["esc to interrupt"] },
+  { line_starts_with = ["*"], contains = ["…"] },
+  { line_starts_with = ["·"], contains = ["…"] },
+  { line_starts_with = ["✢"], contains = ["…"] },
+  { line_starts_with = ["✳"], contains = ["…"] },
+  { line_starts_with = ["✶"], contains = ["…"] },
+  { line_starts_with = ["✻"], contains = ["…"] },
+  { line_starts_with = ["✽"], contains = ["…"] },
+]
+
+# `✻ Waiting for 2 background agents to finish`, the last line above the prompt box. Fidelity
+# lost: the leading spinner glyph and the exact `Waiting for N background agent(s)` shape.
+[[rules]]
+id = "background_agents_working"
+state = "working"
+priority = 965
+region = "last_non_empty_above_prompt_box"
+visible_working = true
+line_contains = ["background agent"]
+line_ends_with = ["to finish"]
+
+# `· … · 2 MCP tasks still running`. Fidelity lost: the glyph prefix and herdr's multi-line
+# shape — the two phrases may now sit on different lines. The `not` list is herdr's: a dialog
+# footer on the screen means the wait is the human's, not the agent's.
+[[rules]]
+id = "background_mcp_task_working"
+state = "working"
+priority = 965
+region = "bottom_non_empty_lines(12)"
+visible_working = true
+line_contains = ["MCP task", "still running"]
+not = [
+  { contains = ["do you want to proceed?"] },
+  { contains = ["esc to cancel"] },
+  { contains = ["waiting for permission"] },
+  { contains = ["do you want to allow this connection?"] },
+  { contains = ["tab to amend"] },
+  { contains = ["ctrl+e to explain"] },
+]
+
+# The `/btw` overlay: `/btw` on a line of its own and `esc to close` in its footer. Fidelity
+# lost: herdr's `(?i)` on the close hint and its end-of-line anchor.
+[[rules]]
+id = "btw_overlay_working"
+state = "working"
+priority = 975
+region = "bottom_non_empty_lines(5)"
+visible_working = true
+line_starts_with = ["/btw"]
+line_ends_with = ["esc to close"]
+
+# The `ctrl+o` transcript view: the agent may be in any state behind it, so this changes nothing
+# at all — `skip_state_update`, as herdr spells it.
+[[rules]]
+id = "transcript_viewer"
+state = "unknown"
+priority = 1000
+region = "bottom_non_empty_lines(3)"
+skip_state_update = true
+contains = ["showing detailed transcript"]
+any = [
+  { contains = ["ctrl+o", "to toggle"] },
+  { contains = ["ctrl+e", "show all"] },
+  { contains = ["ctrl+e", "collapse"] },
+  { contains = ["↑↓ scroll"] },
+  { contains = ["? for shortcuts"] },
+]
+
+# A form waiting on a keypress: `esc to cancel`, and either a confirm line or a select line with
+# a navigate hint. The hint group sits one level deeper, so the gate that holds it is its own
+# `[[rules.any]]` table rather than an inline table: TOML inline tables never span lines.
+[[rules]]
+id = "live_blocked_form"
+state = "blocked"
+word = "form"
+priority = 980
+region = "after_last_horizontal_rule"
+visible_blocker = true
+contains = ["esc to cancel"]
+
+[[rules.any]]
+contains = ["enter to confirm"]
+
+[[rules.any]]
+contains = ["enter to select"]
+
+[[rules.any.all]]
+any = [
+  { contains = ["tab/arrow keys to navigate"] },
+  { contains = ["arrow keys to navigate"] },
+  { contains = ["arrows to navigate"] },
+  { contains = ["↑/↓ to navigate"] },
+  { contains = ["↑↓ to navigate"] },
+]
+
+[[rules]]
+id = "dynamic_workflow_prompt"
+state = "blocked"
+word = "question"
+priority = 980
+region = "whole_recent"
+visible_blocker = true
+contains = ["run a dynamic workflow?", "esc to cancel"]
+
+# An MCP elicitation. Fidelity lost, recorded as widening: herdr anchored the sentence
+# case-insensitively (`^\s*MCP server ["“].+["”] requests your input\s*$`); here the two phrases
+# are read line-wise, case-sensitively, and may sit on different lines.
+[[rules]]
+id = "mcp_elicitation_prompt"
+state = "blocked"
+word = "form"
+priority = 980
+region = "whole_recent"
+visible_blocker = true
+contains = ["esc to cancel"]
+line_contains = ["MCP server", "requests your input"]
+any = [
+  { line_contains = ["Accept"] },
+  { line_contains = ["Decline"] },
+]
+
+# Claude at its prompt box. The newest measured shape of "the turn is over, ask me something" —
+# and the rule that outranks the `✳ ` title, so a screen reading beats a title reading. `not`:
+# the same box under a menu or a dialog is not a free prompt.
+[[rules]]
+id = "live_prompt_box"
+state = "idle"
+priority = 950
+region = "prompt_box_body"
+visible_idle = true
+line_starts_with = ["❯"]
+not = [
+  { contains = ["enter to select"] },
+  { contains = ["esc to cancel"] },
+  { contains = ["tab/arrow keys"] },
+  { contains = ["arrow keys to navigate"] },
+  { contains = ["↑/↓ to navigate"] },
+]
+
+# The model picker: a menu the operator may be reading, not a blocker. `skip_state_update`.
+[[rules]]
+id = "model_picker_menu"
+state = "unknown"
+priority = 900
+region = "whole_recent"
+skip_state_update = true
+contains = ["select model", "enter to set as default", "esc to cancel"]
+not = [
+  { contains = ["do you want to proceed?"] },
+  { contains = ["enter to select"] },
+]
+
+# The Bash permission dialog (docs/captures/2026-08-11-claude-permission-dialog.txt): the ask, a
+# Bash-flavoured line, and a Yes/No answer line. The unnumbered `yes` branch is herdr's (#2650):
+# at rest the cursor marks the selected option, `❯ Yes`, and a numbered-only gate misses that
+# layout and lets the dialog fall to `legacy_no_prompt_blocker`. Fidelity lost: herdr anchored the
+# option line (`(?i)^\s*❯?\s*…`); these are plain substrings of the whole screen,
+# case-insensitively, so an unnumbered `yes` may sit anywhere on it, not only on its own line.
+[[rules]]
+id = "bash_permission_prompt"
+state = "blocked"
+word = "permission"
+priority = 850
+region = "whole_recent"
+visible_blocker = true
+contains = ["do you want to proceed?"]
+
+[[rules.all]]
+any = [
+  { contains = ["bash command"] },
+  { contains = ["bash("] },
+  { contains = ["contains expansion"] },
+  { contains = ["tab to amend"] },
+  { contains = ["ctrl+e to explain"] },
+]
+
+[[rules.all]]
+any = [
+  { contains = ["yes"] },
+  { contains = ["1. yes"] },
+  { contains = ["2. yes"] },
+  { contains = ["2. no"] },
+  { contains = ["3. no"] },
+]
+
+# The same ask under a different renderer: below the last rule, with `esc to cancel`.
+[[rules]]
+id = "generic_permission_prompt"
+state = "blocked"
+word = "permission"
+priority = 840
+region = "after_last_horizontal_rule"
+visible_blocker = true
+contains = ["do you want to proceed?", "esc to cancel"]
+any = [
+  { contains = ["1. yes"] },
+  { contains = ["2. yes"] },
+  { contains = ["2. no"] },
+  { contains = ["3. no"] },
+]
+
+# What the older Claude askers looked like, and any blocker the newer shapes miss. The one
+# blocked rule with no `visible_blocker`: it may lift an Unknown, never override a hook. `not`: a
+# screen whose prompt box holds a bare `❯` is at its prompt, not blocked.
+[[rules]]
+id = "legacy_no_prompt_blocker"
+state = "blocked"
+word = "screen"
+priority = 300
+region = "whole_recent"
+any = [
+  { contains = ["do you want to", "yes"] },
+  { contains = ["do you want to", "❯"] },
+  { contains = ["would you like to", "yes"] },
+  { contains = ["would you like to", "❯"] },
+  { contains = ["waiting for permission"] },
+  { contains = ["do you want to allow this connection?"] },
+  { contains = ["tab to amend"] },
+  { contains = ["ctrl+e to explain"] },
+  { contains = ["do you want to proceed?", "esc to cancel"] },
+  { contains = ["review your answers"] },
+  { contains = ["skip interview and plan immediately"] },
+]
+not = [{ line_equals = ["❯"] }]
+
+# `✳ …`: Claude's own turn-is-over title (measured live — `✳` within 0.2 s of the turn
+# ending, and it is what a dialog leaves standing). The lowest priority here: a live screen signal
+# outranks it, and it decides alone only when no screen rule matched. herdr's `^\x{2733} ` is the
+# plain prefix test. Dropped from herdr's set with it: `osc_progress_idle` (`^4;0` on
+# `osc_progress`).
+[[rules]]
+id = "osc_title_idle"
+state = "idle"
+priority = 250
+region = "osc_title"
+visible_idle = true
+starts_with = ["✳ "]

@@ -1,0 +1,1 @@
+{"agentType":"sleeper","isBuiltIn":false,"description":"Run sleep 30","name":"sleeper","spawnDepth":0,"requestShape":"background","requestNonInteractive":true,"model":"LOCAL","taskKind":"in_process_teammate","teamName":"session-d08a7da3","color":"blue","planModeRequired":false,"spawnedAgentType":"claude","permissionMode":"default"}
