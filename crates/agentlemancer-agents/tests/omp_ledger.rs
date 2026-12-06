@@ -63,7 +63,7 @@ use agentlemancer_core::domain::{HarnessKind, SessionId};
 use agentlemancer_core::ledger::timing::{HistoryGaps, TimingFacts, TimingHistory, compose};
 use agentlemancer_core::ledger::{
     AncestorMiss, Fact, FactSource, LedgerReading, ModelName, OwnershipMiss, Reason, Span,
-    TimeComponent, TimingReason, Tokens, Usd, WindowMiss,
+    TimeComponent, TimingReason, Tokens, Usd, WindowMiss, WindowNote,
 };
 use agentlemancer_core::ports::{
     LedgerReadError, LedgerReader, LedgerRequest, LedgerStep, ReadBudget, ReadCost,
@@ -1455,7 +1455,7 @@ fn a1_window_malformed_yaml_is_unavailable_and_blocks_the_cache() {
 }
 
 #[test]
-fn a1_window_cache_rows_that_disagree_or_no_cache_are_unavailable() {
+fn a1_window_the_newest_cache_row_decides_and_ties_that_disagree_or_no_cache_are_unavailable() {
     let agent = Agent::new();
     agent.write(S59, O3_FILE, &o3());
     // Constructed with a real SQLite writer on this test's own copy: the older versioned
@@ -1481,6 +1481,24 @@ fn a1_window_cache_rows_that_disagree_or_no_cache_are_unavailable() {
     conn.execute(
         "UPDATE model_cache SET models = ?1 WHERE provider_id = 'openai-codex:0.155.1'",
         [parsed.to_string()],
+    )
+    .must();
+    // ADR-0049 (amended 2026-12-06): the newest row decides; the older one is only a note.
+    let reading = complete(&mut agent.reader(), O3);
+    assert_eq!(
+        reading.facts.window.fact,
+        Fact::Exact(Tokens::new(1_000_000))
+    );
+    assert_eq!(reading.facts.window_miss, None);
+    assert_eq!(
+        reading.facts.window_note,
+        Some(WindowNote::OlderCacheRowsDiffer { rows: 1 })
+    );
+    // Two rows stamped alike are neither older: they must agree, and these do not.
+    conn.execute(
+        "UPDATE model_cache SET updated_at = (SELECT updated_at FROM model_cache \
+         WHERE provider_id = 'openai-codex:0.159.0') WHERE provider_id = 'openai-codex:0.155.1'",
+        [],
     )
     .must();
     drop(conn);
@@ -1643,8 +1661,25 @@ fn a1_a_same_model_change_preserves_context() {
     grown.push_str(&same);
     assert_oracle(&after_same, &oracle(grown.as_bytes()), "same-model change");
 
+    // omp 19.x names a model pinned to one upstream `provider/id@upstream` in its
+    // `model_change`, while the request records only `provider` and `id`: still the same model.
+    let pinned = model_change("a0000004", "a0000003", "p/m@cerebras");
+    agent.append(S59, CONSTRUCTED_FILE, pinned.as_bytes());
+    let after_pinned = complete(&mut reader, CONSTRUCTED);
+    assert_eq!(
+        after_pinned.facts.context_used.fact,
+        Fact::Exact(Tokens::new(27)),
+        "an upstream pin on the model already in use keeps the completed context"
+    );
+    grown.push_str(&pinned);
+    assert_oracle(
+        &after_pinned,
+        &oracle(grown.as_bytes()),
+        "pinned same-model change",
+    );
+
     // The control: a change to another model invalidates it until a request on the new one.
-    let other = model_change("a0000004", "a0000003", "p/other");
+    let other = model_change("a0000005", "a0000004", "p/other");
     agent.append(S59, CONSTRUCTED_FILE, other.as_bytes());
     assert_eq!(
         complete(&mut reader, CONSTRUCTED).facts.context_used.fact,
@@ -1761,12 +1796,13 @@ fn write_model_cache(agent: &Agent, provider_id: &str, models: &str) {
     let _ = fs::remove_file(&db);
     let conn = rusqlite::Connection::open(&db).must();
     conn.execute(
-        "CREATE TABLE model_cache (provider_id TEXT PRIMARY KEY, models TEXT)",
+        "CREATE TABLE model_cache (provider_id TEXT PRIMARY KEY, updated_at INTEGER NOT NULL, \
+         models TEXT)",
         [],
     )
     .must();
     conn.execute(
-        "INSERT INTO model_cache VALUES (?1, ?2)",
+        "INSERT INTO model_cache VALUES (?1, 1, ?2)",
         [provider_id, models],
     )
     .must();
@@ -1814,12 +1850,13 @@ fn a1_a_hot_model_cache_journal_is_never_recovered() {
     let live = scratch.path().join("models.db");
     let conn = rusqlite::Connection::open(&live).must();
     conn.execute_batch(
-        "CREATE TABLE model_cache (provider_id TEXT PRIMARY KEY, models TEXT);
+        "CREATE TABLE model_cache (provider_id TEXT PRIMARY KEY, updated_at INTEGER NOT NULL, \
+         models TEXT);
          CREATE TABLE filler (id INTEGER PRIMARY KEY, body BLOB);",
     )
     .must();
     conn.execute(
-        "INSERT INTO model_cache VALUES ('p', ?1)",
+        "INSERT INTO model_cache VALUES ('p', 1, ?1)",
         [r#"[{"id":"m","contextWindow":777}]"#],
     )
     .must();

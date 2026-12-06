@@ -109,6 +109,19 @@ pub const RESUME_FLAG: &str = "--resume";
 /// The alternative flag spelling for resume.
 pub const RESUME_SHORT_FLAG: &str = "-r";
 
+/// omp's alias of [`RESUME_FLAG`]: it selects its Session exactly as `--resume` does.
+pub const SESSION_FLAG: &str = "--session";
+
+/// Resume, then continue what the last process left unfinished. Selects its Session as
+/// [`RESUME_FLAG`] does, except that a bare `--restore` keeps a Session an earlier selector named.
+/// omp's own `/restart` and its OSC 7577 terminal restore relaunch as `omp --restore <file>`
+/// (measured: omp 19.4.7, `utils/program-resume.ts`).
+pub const RESTORE_FLAG: &str = "--restore";
+
+/// Opens the Session with this lowercase uuid, or starts one under it (omp 19.4.2). Either way the
+/// process's Session carries this id; omp refuses it beside a resume selector.
+pub const SESSION_ID_FLAG: &str = "--session-id";
+
 /// A sessionless invocation: starts a fresh Session and persists nothing a Card could be, so
 /// its argv names no Session regardless of what else it carries.
 pub const NO_SESSION_FLAG: &str = "--no-session";
@@ -491,13 +504,19 @@ fn read_breadcrumb(
     Some(Breadcrumb { session, modified })
 }
 
-/// Parses omp's argv to extract the session id from a `--resume` or `-r` flag.
+/// Parses omp's argv to extract the session id its selector flags name.
 ///
-/// Returns `Some(SessionId)` only when the flag is immediately followed by a full session
-/// id (a canonical uuid), or by a `<ts>_<uuid>.jsonl` basename whose uuid component is the
-/// id (an absolute path to the file is reduced to its basename first). Returns `None` for:
-/// a prefix or partial id, a bare `--resume` / `-r` without a following value (the picker),
-/// `-c` / `--continue`, `--no-session`, and any argv with no omp executable in it.
+/// The selectors are read left to right as omp's own parser reads them (`cli/flag-tables.ts`,
+/// measured on omp 19.4.7): `--resume`, `-r`, `--session` and `--restore` all select a Session to
+/// resume, the last one given wins, and a bare `--restore` keeps a Session an earlier selector
+/// named. Without any of them, `--session-id <uuid>` names the Session the process opens or starts.
+/// omp's own `/restart` relaunches as `omp --restore <file>`, which is why `--restore` matters.
+///
+/// A selector names a Session only when its value is a full session id (a canonical uuid), or a
+/// `<ts>_<uuid>.jsonl` basename whose uuid component is the id (an absolute path to the file is
+/// reduced to its basename first). Returns `None` for: a prefix or partial id, a bare selector
+/// without a following value (the picker), `-c` / `--continue`, `--no-session`, and any argv with
+/// no omp executable in it.
 ///
 /// The omp executable is the first token whose final path component is `omp` — not always
 /// argv0: recognition also accepts a runtime in front (`bun /tmp/omp`) and an executable path
@@ -523,19 +542,53 @@ pub fn omp_session_in_argv(args: &str) -> Option<SessionId> {
     if arguments.contains(&NO_SESSION_FLAG) {
         return None;
     }
+    let mut selected = Selected::Nothing;
+    let mut session_id = None;
     for (index, token) in arguments.iter().enumerate() {
-        if *token == RESUME_FLAG || *token == RESUME_SHORT_FLAG {
-            let first = arguments.get(index + 1)?;
-            return resume_value(first, arguments.get(index + 2..).unwrap_or_default());
+        // omp splits `=` off long options only.
+        let (flag, inline) = match token.split_once('=') {
+            Some((flag, value)) if flag.starts_with("--") => (flag, Some(value)),
+            _ => (*token, None),
+        };
+        let rest = arguments.get(index + 1..).unwrap_or_default();
+        if flag == SESSION_ID_FLAG {
+            // A string flag: it takes the next token whatever it looks like.
+            session_id = inline
+                .or_else(|| rest.first().copied())
+                .filter(|value| is_uuid(value))
+                .map(|value| SessionId::new(value.to_owned()));
+            continue;
         }
-        if let Some(value) = token
-            .strip_prefix(RESUME_FLAG)
-            .and_then(|suffix| suffix.strip_prefix('='))
-        {
-            return resume_value(value, arguments.get(index + 1..).unwrap_or_default());
+        if ![RESUME_FLAG, RESUME_SHORT_FLAG, SESSION_FLAG, RESTORE_FLAG].contains(&flag) {
+            continue;
         }
+        // An optional value: the next token, unless it is empty or the next flag.
+        let named = match inline {
+            Some(value) => Some(resume_value(value, rest)),
+            None => rest
+                .first()
+                .filter(|next| !next.is_empty() && !next.starts_with('-'))
+                .map(|first| resume_value(first, rest.get(1..).unwrap_or_default())),
+        };
+        selected = match (named, flag, selected) {
+            (Some(named), _, _) => Selected::Resume(named),
+            (None, RESTORE_FLAG, Selected::Resume(Some(kept))) => Selected::Resume(Some(kept)),
+            (None, _, _) => Selected::Resume(None),
+        };
     }
-    None
+    match selected {
+        Selected::Resume(named) => named,
+        Selected::Nothing => session_id,
+    }
+}
+
+/// What omp's resume selectors chose so far, read left to right ([`omp_session_in_argv`]).
+enum Selected {
+    /// No selector yet.
+    Nothing,
+    /// A selector was given: the Session its value names, or `None` for one agentlemancer cannot
+    /// read (a prefix, or the picker of a bare selector).
+    Resume(Option<SessionId>),
 }
 
 /// The Session a resume value names, starting at its first token `first` and possibly continuing
@@ -966,10 +1019,11 @@ impl HarnessAdapter for Omp {
         Argv::new(self.harness_spelling(), args)
     }
 
-    /// [`Self::resume_argv`] read in reverse: the argument after an exact `--resume`/`-r` token.
+    /// [`Self::resume_argv`] read in reverse: the Session omp's selector flags name
+    /// ([`omp_session_in_argv`]: `--resume`/`-r`/`--session`/`--restore`, else `--session-id`).
     ///
-    /// omp's Sessions have no other start signal that names an id: `--resume` is the one
-    /// place the process's own record of how it was invoked names the Session, and it is a
+    /// omp's Sessions have no other start signal that names an id: the selectors are the one
+    /// place the process's own record of how it was invoked names the Session, and they are a
     /// hint only until the fd channel corroborates or overrides it (stale-argv, Q1 item 1).
     fn session_in_argv(&self, args: &str) -> Option<SessionId> {
         omp_session_in_argv(args)

@@ -731,9 +731,21 @@ pub enum WindowMiss {
     CatalogUnreadable(String),
     /// The catalog cache is not JSON, not an object, or its limit for this model is not a token count.
     CatalogMalformed(String),
-    /// The catalog holds more than one window for this provider/model (omp's versioned cache rows
-    /// disagree). The `String` is the path's lossy text.
+    /// The catalog holds more than one window for this provider/model where one must decide (omp:
+    /// the newest model-cache rows disagree). The `String` is the path's lossy text.
     CatalogDisagrees(String),
+}
+
+/// What a window lookup saw beside the window it used: `gentle doctor` names it; `I` does not.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WindowNote {
+    /// omp's model cache keeps one row per omp build (ADR-0049, amended 2026-12-06). The newest
+    /// row gave the window; `rows` older rows give this model another window, or one that cannot be
+    /// read.
+    OlderCacheRowsDiffer {
+        /// How many older rows differ.
+        rows: u64,
+    },
 }
 
 /// Why every Session-owned fact of an opencode Session is unknown for want of ownership proof
@@ -976,6 +988,8 @@ pub struct LedgerFacts {
     pub waiting_time: WallTime,
     /// Why `window` is `Unknown(WindowUnavailable)`; `None` otherwise.
     pub window_miss: Option<WindowMiss>,
+    /// What the window lookup saw beside the window it used; `None` when nothing is worth naming.
+    pub window_note: Option<WindowNote>,
     /// Why the Session-owned facts (tokens, cost, tool calls, tool and assistant time) are unknown
     /// for want of ownership proof (Rule Ou); `None` when ownership is proved and for Claude Code.
     pub ownership_miss: Option<OwnershipMiss>,
@@ -1010,6 +1024,7 @@ impl LedgerFacts {
             turn_time: WallTime::all(quality, reason, source),
             waiting_time: WallTime::all(quality, reason, source),
             window_miss: None,
+            window_note: None,
             ownership_miss: None,
         }
     }

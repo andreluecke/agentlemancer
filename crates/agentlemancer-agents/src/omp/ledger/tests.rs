@@ -615,3 +615,33 @@ fn a_record_that_may_have_been_a_request_makes_every_timing_unowned() {
         assert!(matches!(stat.fact, Fact::Unknown(_)), "{what}: {stat:?}");
     }
 }
+
+/// omp's upstream routing pin (`splitUpstreamRouting`, omp 19.4.7) names the model it is on; an
+/// `@` whose tail is no routing slug is part of another model's id.
+#[test]
+fn an_upstream_pin_keeps_the_model_and_anything_else_is_another() {
+    for (to, current) in [
+        (
+            "openrouter/z-ai/glm-4.7@cerebras",
+            "openrouter/z-ai/glm-4.7",
+        ),
+        (
+            "openrouter/z-ai/glm-4.7@google-ai-studio/priority",
+            "openrouter/z-ai/glm-4.7",
+        ),
+        ("p/m@cerebras:high", "p/m:high"),
+        ("p/m@default", "p/m@default"),
+    ] {
+        assert!(keeps_model(to, current), "{to} keeps {current}");
+    }
+    for (to, current) in [
+        ("p/m@-cerebras", "p/m"),
+        ("p/m@cere bras", "p/m"),
+        ("p/m@", "p/m"),
+        ("@cerebras", ""),
+        ("p/m@cerebras", "p/n"),
+        ("p/m@cerebras:high", "p/m"),
+    ] {
+        assert!(!keeps_model(to, current), "{to} is not {current}");
+    }
+}

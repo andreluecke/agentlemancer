@@ -1,6 +1,6 @@
 # ADR-0049: The session ledger — what a Session has spent and done, read from the Harness's own files
 
-**Status**: Accepted; amended 2026-10-28, 2026-10-29, 2026-11-06 and 2026-11-08
+**Status**: Accepted; amended 2026-10-28, 2026-10-29, 2026-11-06, 2026-11-08 and 2026-12-06
 **Date**: 2026-10-28
 **Amends**: nothing. ADR-0002's detection channels and ADR-0029/0041's Done and attendance are
 untouched: the ledger is information, never a state.
@@ -263,8 +263,9 @@ with `details.wallTimeMs`; `model_usage` records (separate priced requests); `co
    completes; the model is the latest request's, by full provider/model.
 4. **The window** is `models.yml`'s custom `contextWindow` (read with `yaml-rust2`, the operator's
    2026-10-28 ruling) over `models.db`'s `model_cache` (read-only SQLite, the slice-2 rules), by full
-   provider/model; versioned cache rows must agree; unmatched, unreadable, malformed or disagreeing is
-   `window unavailable` with its cause, and a malformed custom file blocks the cache.
+   provider/model; versioned cache rows must agree (amended 2026-12-06: the newest row decides);
+   unmatched, unreadable, malformed or disagreeing is `window unavailable` with its cause, and a
+   malformed custom file blocks the cache.
 5. **Timing**: tool time is Σ `wallTimeMs` (exact when every tool result has it, `partial` when some
    do); the assistant `duration` and the `timestamp`→`completedAt` pair have no proved scope (M4), so
    model, assistant and turn time read `not recorded`. L3.5 captures them for a later decision.
@@ -501,3 +502,29 @@ end estimated and its waits unknown; without Stop hooks an Esc-stopped detached 
 end; a TUI that never receives a member's idle keeps that family busy until the root is shown again; an opencode
 descendant is never separately proved (an imported family that kept `parent_id` rows); a newest event archive deleted
 before a cold start is undetectable.
+
+## Amendment 2026-12-06 — omp's model cache: the newest row decides
+
+**Status**: Accepted (the operator's ruling of 2026-12-06).
+**Amends**: slice 3's decision 4, "versioned cache rows must agree".
+**Evidence**: omp 19's `models.db` (measured on omp 19.1.1's, read-only, and in omp 19.4.7's source,
+`catalog/src/model-cache.ts`): `model_cache` is keyed by `(provider_id, materialization_policy)`, the
+policy naming the omp build (`app-<version>:builder-…:rules-…`), and keeps up to three builds' rows per
+provider. omp reads only its own build's row. On the operator's desk 127 rows for 46 providers gave 75
+models more than one window, some `null` in an older build's row, so under "must agree" each of them
+read `window unavailable`.
+
+**Decision.** Rows of different omp builds are history, not rival witnesses. The cache's rows for the
+provider (its own and the legacy versioned `<provider>:<version>` ones) are read newest first by
+`updated_at`; the newest row that lists the model decides its window. A row stamped as new as the
+deciding one is no older build: it must agree, else `catalog … gives this model more than one window`.
+The deciding row is read as before: an entry that is no positive token count makes the window
+unavailable (`could not be parsed`), and no older row stands in for it. Older rows that give the model
+another window, or none that can be read, are counted, and `gentle doctor` names the count under the
+Session's ledger row (`note: window from the newest model-cache row; N older rows (other omp builds)
+give this model another window or none readable`). `I` shows only the window. A cache without
+`updated_at` is not omp's shape and reads `could not be parsed`.
+
+**Residual.** Two omp builds alive at once (an old process still open during an upgrade) can leave
+the other build's row newest; the window then follows whichever build refreshed last, until the next
+refresh. The doctor note shows that older rows differ, never which build is running.

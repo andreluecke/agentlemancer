@@ -417,7 +417,9 @@ pub fn no_event_file(harness: &Harness, session: &str) -> Result<Control> {
 }
 
 /// The state of the sidebar's one omp Card — its agent row whose harness column reads `om` —
-/// or `None` while no omp Card, or more than one, is drawn.
+/// or `None` while no omp Card, or more than one, is drawn. Only plain's M row draws the harness
+/// column (the immersive one draws the health bar and gold there, `ADR-0052`), so a journey that
+/// reads this pins `PLAIN_LOOK` before it starts agentlemancer.
 #[must_use]
 pub fn omp_card_state(sidebar: &str) -> Option<CardState> {
     let rows: Vec<&str> = agent_rows(sidebar)

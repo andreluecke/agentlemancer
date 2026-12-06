@@ -3,6 +3,22 @@
 agentlemancer follows [Semantic Versioning](https://semver.org/). Before 1.0, a minor version may
 change the configuration, the key map or the on-disk formats; each such change names its ADR.
 
+## Unreleased
+
+**Fixed** (checked against omp 19.4.7)
+
+- An omp Session relaunched by omp's own `/restart` or terminal restore (`omp --restore <file>`), or
+  started with `--session <id>` or `--session-id <uuid>`, is named by its command line again, not
+  only by the session file it holds open.
+- omp's newer subcommands and aliases (`debug`, `mv`, `secrets`, `session`, `auth`, `anonymize`,
+  `bash`, `sh`, `zsh`, `size-bench`, `wm-bench`, `wt`, …) are no longer taken for omp Sessions.
+- A `model_change` to a model pinned to one upstream provider (`provider/id@upstream`) no longer
+  hides the context figure until the next request finishes.
+- omp's context window comes from the newest row of omp's model cache, which since omp 19 keeps one
+  row per omp build; older builds' rows no longer make the window `unavailable` when they disagree.
+  `gentle doctor` notes how many older rows differ ([ADR-0049](docs/adr/0049-session-ledger.md),
+  amended 2026-12-06).
+
 ## 0.1.0 — 2026-12-06 — first public release
 
 A WezTerm sidebar that shows, revives and organizes Claude Code, opencode and omp sessions, and the

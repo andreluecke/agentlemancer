@@ -554,7 +554,7 @@ impl OmpFold {
                 if self.role == Role::Main
                     && let (Some((_, (provider, model))), Some(to)) =
                         (self.latest_completed.as_ref(), to)
-                    && to != format!("{provider}/{model}")
+                    && !keeps_model(to, &format!("{provider}/{model}"))
                 {
                     self.invalid = true;
                 }
@@ -659,6 +659,48 @@ impl OmpFold {
                 .try_fold(0_u64, |total, n| total.checked_add(n?));
             self.latest_completed = sum.zip(self.model.clone());
             self.invalid = sum.is_none();
+        }
+    }
+}
+
+/// Whether a `model_change` to `to` keeps `current` (the latest completed request's
+/// `provider/model`): the same string, or the same once omp's upstream routing pin is split off.
+///
+/// omp 19.x writes a `model_change` with `formatModelStringWithRouting`: `provider/id@upstream`
+/// for a model pinned to one upstream (`openrouter/z-ai/glm-4.7@cerebras`), while the request
+/// records only `provider` and `id` — the pin lives in the model's routing options. The pin is
+/// split off by omp's own rule (`splitUpstreamRouting`, measured on omp 19.4.7): after the last
+/// `@`, a slug of `/`-separated ASCII alphanumeric-and-hyphen segments, neither starting nor
+/// ending with a hyphen, optionally followed by a `:` suffix that stays on the base.
+fn keeps_model(to: &str, current: &str) -> bool {
+    if to == current {
+        return true;
+    }
+    let Some((base, pin)) = to.rsplit_once('@') else {
+        return false;
+    };
+    let (upstream, suffix) = match pin.split_once(':') {
+        Some((upstream, suffix)) => (upstream, Some(suffix)),
+        None => (pin, None),
+    };
+    let slug = upstream.split('/').all(|segment| {
+        !segment.is_empty()
+            && !segment.starts_with('-')
+            && !segment.ends_with('-')
+            && segment
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+    });
+    if base.is_empty() || !slug {
+        return false;
+    }
+    match suffix {
+        None => current == base,
+        Some(suffix) => {
+            current
+                .strip_prefix(base)
+                .and_then(|rest| rest.strip_prefix(':'))
+                == Some(suffix)
         }
     }
 }
@@ -812,10 +854,7 @@ fn facts_of(
 
     let mut facts = LedgerFacts {
         turns: Sourced::new(
-            match turns {
-                Ok(n) => Fact::Exact(n),
-                Err(reason) => Fact::Unknown(reason),
-            },
+            turns.map_or_else(Fact::Unknown, Fact::Exact),
             FactSource::Transcript,
         ),
         tool_calls: Sourced::new(
@@ -834,13 +873,7 @@ fn facts_of(
         reasoning: Sourced::new(unknown(), source),
         context_used: Sourced::new(context_used, FactSource::LatestRequest),
         window: window.window,
-        cost: Sourced::new(
-            match cost {
-                Ok(total) => Fact::Exact(total),
-                Err(reason) => Fact::Unknown(reason),
-            },
-            source,
-        ),
+        cost: Sourced::new(cost.map_or_else(Fact::Unknown, Fact::Exact), source),
         checkpoint: None,
         model: Sourced::new(model, FactSource::LatestRequest),
         model_time: BusyTime::pending(),
@@ -848,6 +881,7 @@ fn facts_of(
         turn_time: WallTime::pending(),
         waiting_time: WallTime::pending(),
         window_miss: window.miss,
+        window_note: window.note,
         ownership_miss: None,
     };
     if unclassified {

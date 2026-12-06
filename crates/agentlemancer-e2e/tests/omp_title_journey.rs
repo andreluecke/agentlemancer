@@ -352,6 +352,8 @@ fn live_title_phase(arm: &LiveArm) -> Result<()> {
         return Ok(());
     };
     live_omp::configure(&harness, &arm.host, true)?;
+    // `live_omp::omp_card_state` reads the harness word, which only plain's M row draws.
+    harness.write_config(PLAIN_LOOK)?;
     let live = start_live(harness, arm)?;
     let control = |h: &Harness| live_omp::no_event_file(h, &live.session);
     let started = prompt_until_blocked(&live, control)?;
@@ -387,6 +389,8 @@ fn live_events_phase(arm: &LiveArm) -> Result<()> {
         return Ok(());
     };
     live_omp::configure(&harness, &arm.host, false)?;
+    // `live_omp::omp_card_state` reads the harness word, which only plain's M row draws.
+    harness.write_config(PLAIN_LOOK)?;
     harness.run_agentlemancer(&["integration", "install", "omp", "--yes"])?;
     let live = start_live(harness, arm)?;
     let stateless = |h: &Harness| -> Result<Control> {

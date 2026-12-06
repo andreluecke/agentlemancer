@@ -15,7 +15,8 @@
 //!   files; a recorded zero is `0`, an absent operand `not recorded`;
 //! - context: the main file's last assistant message whose `stopReason` is `stop`, `toolUse` or
 //!   `length` (own or copied), `input + cacheRead + cacheWrite`, unless a `compaction` or a
-//!   `model_change` to another `provider/model` follows it; model: the last assistant message;
+//!   `model_change` to another `provider/model` follows it (a trailing `@<upstream>` routing pin,
+//!   omp 19.x, names the same model); model: the last assistant message;
 //! - request and tool time (Rules Mm and Mu): `[timestamp, timestamp + duration]` of each
 //!   own assistant message; `tool_execution_start` → its `toolResult`'s timestamp, per file; jobs,
 //!   advisor results and a result with no start are not derived (`StatWant::Undefined`);
@@ -512,6 +513,7 @@ impl Pass {
                     self.latest_completed.as_ref(),
                     record.get("model").and_then(Value::as_str),
                 ) && to != format!("{p}/{m}")
+                    && unpinned(to) != format!("{p}/{m}")
                 {
                     self.invalid = true;
                 }
@@ -634,6 +636,32 @@ impl Pass {
             },
             ownership,
         }
+    }
+}
+
+/// `to` without omp's upstream routing pin (`openrouter/z-ai/glm-4.7@cerebras` →
+/// `openrouter/z-ai/glm-4.7`; a `:suffix` after the pin stays on the base), or `to` itself when
+/// what follows its last `@` is no routing slug (omp's `splitUpstreamRouting`).
+fn unpinned(to: &str) -> String {
+    let Some(at) = to.rfind('@').filter(|at| *at > 0) else {
+        return to.to_owned();
+    };
+    let after = &to[at + 1..];
+    let colon = after.find(':').unwrap_or(after.len());
+    let slug = &after[..colon];
+    let segment_ok = |segment: &str| {
+        let bytes = segment.as_bytes();
+        !bytes.is_empty()
+            && bytes[0] != b'-'
+            && bytes[bytes.len() - 1] != b'-'
+            && bytes
+                .iter()
+                .all(|b| b.is_ascii_alphanumeric() || *b == b'-')
+    };
+    if slug.split('/').all(segment_ok) {
+        format!("{}{}", &to[..at], &after[colon..])
+    } else {
+        to.to_owned()
     }
 }
 

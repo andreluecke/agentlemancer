@@ -560,6 +560,90 @@ fn session_in_argv_empty_is_none() {
     assert_eq!(result, None);
 }
 
+/// omp 19.4.7's `/restart` and terminal restore relaunch as `omp --restore <abs file> <kept flags>`
+/// (`utils/program-resume.ts`); `--session` is `--resume`'s alias. Both name their Session as
+/// `--resume` does.
+#[test]
+fn session_in_argv_restore_and_session_aliases_name_the_session() {
+    let id = "019bf48a-0593-72b1-867d-b3cf18bdbd00";
+    let file =
+        format!("/home/u/.omp/agent/sessions/-work-proj/2026-12-06T10-00-00-000Z_{id}.jsonl");
+    for args in [
+        format!("omp --restore {file} --model local/LOCAL"),
+        format!("omp --restore={file}"),
+        format!("omp --session {id}"),
+        format!("omp --session={id}"),
+    ] {
+        assert_eq!(
+            omp_session_in_argv(&args),
+            Some(SessionId::new(id.to_owned())),
+            "{args:?}"
+        );
+    }
+    assert_eq!(
+        omp_session_in_argv("omp --session-dir /tmp/s"),
+        None,
+        "--session-dir is not --session"
+    );
+}
+
+/// omp reads its selectors left to right: the last one wins, and only a bare `--restore` keeps
+/// what an earlier selector named (`cli/flag-tables.ts`).
+#[test]
+fn session_in_argv_last_selector_wins_and_bare_restore_keeps() {
+    let old = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
+    let new = "019bf48a-0593-72b1-867d-b3cf18bdbd00";
+    assert_eq!(
+        omp_session_in_argv(&format!("omp --resume {old} --session {new}")),
+        Some(SessionId::new(new.to_owned()))
+    );
+    assert_eq!(
+        omp_session_in_argv(&format!("omp --resume {old} --restore")),
+        Some(SessionId::new(old.to_owned())),
+        "a bare --restore keeps the Session --resume named"
+    );
+    assert_eq!(
+        omp_session_in_argv(&format!("omp --restore --resume {old}")),
+        Some(SessionId::new(old.to_owned()))
+    );
+    assert_eq!(
+        omp_session_in_argv(&format!("omp --resume {old} -r")),
+        None,
+        "a later bare --resume opens the picker"
+    );
+}
+
+/// `--session-id <uuid>` (omp 19.4.2) opens that Session or starts one under it; either way the
+/// process's Session carries the id. Not a lowercase uuid, or sessionless: nothing.
+#[test]
+fn session_in_argv_session_id_names_the_session() {
+    let id = "019bf48a-0593-72b1-867d-b3cf18bdbd00";
+    for args in [
+        format!("omp --session-id {id}"),
+        format!("omp --session-id={id} -- hello"),
+        format!("omp --fork /tmp/x.jsonl --session-id {id}"),
+    ] {
+        assert_eq!(
+            omp_session_in_argv(&args),
+            Some(SessionId::new(id.to_owned())),
+            "{args:?}"
+        );
+    }
+    assert_eq!(
+        omp_session_in_argv(&format!("omp --session-id {}", id.to_uppercase())),
+        None
+    );
+    assert_eq!(
+        omp_session_in_argv(&format!("omp --session-id {id} --no-session")),
+        None
+    );
+    assert_eq!(
+        omp_session_in_argv(&format!("omp -- --session-id {id}")),
+        None,
+        "a prompt's words are not a flag"
+    );
+}
+
 /// Arc 13 QA-OMP-RESUME-ATTRIBUTION: every process shape recognition accepts as an interactive
 /// omp — a runtime in front, a spaced executable path — names its resumed Session too; the
 /// resume flag is read after the omp executable, wherever that token sits.

@@ -1332,6 +1332,12 @@ fn ledger_row(
                     row.push_str("\n    ");
                     row.push_str(&note);
                 }
+                // What the window lookup saw beside the window it used (ADR-0049, amended
+                // 2026-12-06): doctor's alone, `I` shows only the window.
+                if let Some(note) = &reading.facts.window_note {
+                    row.push_str("\n    note: ");
+                    row.push_str(&agentlemancer_core::ledger::words::window_note_words(note));
+                }
                 return row;
             }
             Ok(LedgerStep::InProgress { .. }) => {}

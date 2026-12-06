@@ -31,7 +31,7 @@ use std::path::Path;
 use agentlemancer_core::domain::CardState;
 use agentlemancer_e2e::live_omp::{self, Control};
 use agentlemancer_e2e::live_sandbox;
-use agentlemancer_e2e::{Harness, Placement, agent_row};
+use agentlemancer_e2e::{Harness, PLAIN_LOOK, Placement, agent_row};
 use anyhow::Result;
 
 /// The fresh Session's id — the uuid in its file name and the Catalog's id. Never on argv.
@@ -151,6 +151,8 @@ fn j19_live_a_real_fresh_omp_is_alive_by_its_real_breadcrumb() -> Result<()> {
         return Ok(());
     };
     live_omp::configure(&harness, &arm.host, true)?;
+    // `live_omp::omp_card_state` reads the harness word, which only plain's M row draws.
+    harness.write_config(PLAIN_LOOK)?;
     let canary = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("live-omp-sandbox-canary-{}", std::process::id()));
     live_sandbox::prove_sandbox(&harness, &arm.bwrap, &canary)?;

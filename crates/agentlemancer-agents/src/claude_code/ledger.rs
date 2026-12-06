@@ -1375,6 +1375,7 @@ fn facts_of(
         turn_time: WallTime::pending(),
         waiting_time: WallTime::pending(),
         window_miss: None,
+        window_note: None,
         ownership_miss: None,
     };
     let Some(miss) = miss else {

@@ -10,7 +10,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use agentlemancer_core::ledger::{Fact, FactSource, Reason, Sourced, Tokens, WindowMiss};
+use agentlemancer_core::ledger::{
+    Fact, FactSource, Reason, Sourced, Tokens, WindowMiss, WindowNote,
+};
 use rusqlite::{Connection, OpenFlags, params, types::ValueRef};
 use serde_json::Value;
 use yaml_rust2::{Yaml, YamlLoader};
@@ -24,10 +26,13 @@ use crate::ledger_jsonl::{
 pub const MODELS_FILE_NAME: &str = "models.yml";
 /// The model cache database under the agent dir.
 pub const MODEL_CACHE_FILE_NAME: &str = "models.db";
-/// The one query of the model cache (bound, prepared, read-only): the provider's own row and its
-/// versioned rows (`<provider>:<version>`).
-pub const MODEL_CACHE_QUERY: &str = "SELECT provider_id, length(models), models FROM model_cache \
-     WHERE provider_id = ?1 OR substr(provider_id, 1, length(?1) + 1) = ?1 || ':' ORDER BY provider_id";
+/// The one query of the model cache (bound, prepared, read-only): the provider's own rows (one per
+/// omp build since omp 19, keyed by `materialization_policy`) and its legacy versioned rows
+/// (`<provider>:<version>`), newest first. The newest row that lists the model decides (ADR-0049,
+/// amended 2026-12-06).
+pub const MODEL_CACHE_QUERY: &str = "SELECT provider_id, length(models), models, updated_at \
+     FROM model_cache WHERE provider_id = ?1 OR substr(provider_id, 1, length(?1) + 1) = ?1 || ':' \
+     ORDER BY updated_at DESC, provider_id";
 /// The largest custom models file read (larger: `window unavailable`, unreadable).
 pub const MAX_MODELS_FILE_BYTES: u64 = 1024 * 1024;
 /// The largest `models` cell parsed (larger: unreadable).
@@ -43,13 +48,16 @@ pub struct WindowOutcome {
     pub window: Sourced<Tokens>,
     /// Why there is none.
     pub miss: Option<WindowMiss>,
+    /// What the lookup saw beside the window it used (`gentle doctor`'s note).
+    pub note: Option<WindowNote>,
 }
 
 impl WindowOutcome {
-    fn found(tokens: u64, source: FactSource) -> Self {
+    fn found(tokens: u64, source: FactSource, note: Option<WindowNote>) -> Self {
         Self {
             window: Sourced::new(Fact::Exact(Tokens::new(tokens)), source),
             miss: None,
+            note,
         }
     }
 
@@ -57,6 +65,7 @@ impl WindowOutcome {
         Self {
             window: Sourced::new(Fact::Unknown(Reason::WindowUnavailable), source),
             miss: Some(miss),
+            note: None,
         }
     }
 
@@ -144,7 +153,7 @@ fn compute(roots: &OmpLedgerRoots, provider: &str, model: &str) -> (WindowOutcom
     match custom(&models_path(roots), provider, model) {
         Ok(Custom::Window(tokens)) => {
             return (
-                WindowOutcome::found(tokens, FactSource::OmpModelsFile),
+                WindowOutcome::found(tokens, FactSource::OmpModelsFile, None),
                 false,
             );
         }
@@ -157,8 +166,12 @@ fn compute(roots: &OmpLedgerRoots, provider: &str, model: &str) -> (WindowOutcom
         }
     }
     match cache(&cache_path(roots), provider, model) {
-        Ok(tokens) => (
-            WindowOutcome::found(tokens, FactSource::OmpModelCache),
+        Ok((tokens, older)) => (
+            WindowOutcome::found(
+                tokens,
+                FactSource::OmpModelCache,
+                (older > 0).then_some(WindowNote::OlderCacheRowsDiffer { rows: older }),
+            ),
             false,
         ),
         Err(failure) => (
@@ -278,8 +291,72 @@ fn cache_error(error: &rusqlite::Error, preparing: bool, path: &Path) -> CacheFa
     CacheFailure { miss, transient }
 }
 
-/// Step 2: the model cache database.
-fn cache(path: &Path, provider: &str, model: &str) -> Result<u64, CacheFailure> {
+/// What one model-cache row says about the model.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum RowSays {
+    /// The row does not list the model.
+    Silent,
+    /// The row's entries for the model give this one window.
+    Window(u64),
+    /// The row's entries for the model give more than one window.
+    Disagrees,
+    /// The row's `models` cell is over its bound.
+    Unreadable,
+    /// The row is not what omp writes: not a JSON array of objects, or a window that is no
+    /// positive token count.
+    Malformed,
+}
+
+/// What `row` (one result of [`MODEL_CACHE_QUERY`]) says about `provider`'s `model`.
+fn row_says(row: &rusqlite::Row<'_>, provider: &str, model: &str) -> RowSays {
+    let Ok(length) = row.get::<_, i64>(1) else {
+        return RowSays::Malformed;
+    };
+    if u64::try_from(length).map_or(true, |len| len > MAX_MODEL_CACHE_ROW_BYTES) {
+        return RowSays::Unreadable;
+    }
+    let parsed: Result<Value, _> = match row.get_ref(2) {
+        Ok(ValueRef::Text(text)) => serde_json::from_slice(text),
+        Ok(ValueRef::Blob(blob)) => serde_json::from_slice(blob),
+        _ => return RowSays::Malformed,
+    };
+    let Ok(Value::Array(models)) = parsed else {
+        return RowSays::Malformed;
+    };
+    let mut says = RowSays::Silent;
+    for candidate in &models {
+        let Value::Object(candidate) = candidate else {
+            return RowSays::Malformed;
+        };
+        if candidate.get("id").and_then(Value::as_str) != Some(model) {
+            continue;
+        }
+        match candidate.get("provider") {
+            None | Some(Value::Null) => {}
+            Some(Value::String(named)) if named == provider => {}
+            Some(_) => continue,
+        }
+        let window = match candidate.get("contextWindow").and_then(Value::as_u64) {
+            Some(window) if window > 0 => window,
+            _ => return RowSays::Malformed,
+        };
+        says = match says {
+            RowSays::Silent => RowSays::Window(window),
+            RowSays::Window(held) if held == window => says,
+            RowSays::Window(_) | RowSays::Disagrees | RowSays::Unreadable | RowSays::Malformed => {
+                RowSays::Disagrees
+            }
+        };
+    }
+    says
+}
+
+/// Step 2: the model cache database. omp keeps one row per provider for each omp build that ran
+/// (omp 19), and older omp kept versioned rows: the newest row (`updated_at`) that lists the model
+/// decides its window. Rows as new as the deciding one must agree with it; older rows that give
+/// another window, or none readable, are counted for `gentle doctor`'s note. The answer is the
+/// window and that count.
+fn cache(path: &Path, provider: &str, model: &str) -> Result<(u64, u64), CacheFailure> {
     match stat_regular(&RealFs, path) {
         Ok(_) => {}
         Err(SourceError::Absent) => return Err(WindowMiss::CatalogAbsent(label(path)).into()),
@@ -289,6 +366,12 @@ fn cache(path: &Path, provider: &str, model: &str) -> Result<u64, CacheFailure> 
     }
     let unreadable = || CacheFailure::from(WindowMiss::CatalogUnreadable(label(path)));
     let malformed = || CacheFailure::from(WindowMiss::CatalogMalformed(label(path)));
+    let disagrees = || CacheFailure::from(WindowMiss::CatalogDisagrees(label(path)));
+    let deciding_failure = |says: RowSays| match says {
+        RowSays::Unreadable => unreadable(),
+        RowSays::Malformed => malformed(),
+        RowSays::Silent | RowSays::Window(_) | RowSays::Disagrees => disagrees(),
+    };
     let conn = Connection::open_with_flags(
         path,
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
@@ -302,45 +385,30 @@ fn cache(path: &Path, provider: &str, model: &str) -> Result<u64, CacheFailure> 
     let mut rows = statement
         .query(params![provider])
         .map_err(|e| cache_error(&e, false, path))?;
-    let mut windows: Vec<u64> = Vec::new();
+    // The deciding row's `updated_at` and window, once a row lists the model.
+    let mut decided: Option<(i64, u64)> = None;
+    let mut older_differ = 0_u64;
     while let Some(row) = rows.next().map_err(|e| cache_error(&e, false, path))? {
-        let length: i64 = row.get(1).map_err(|_| malformed())?;
-        if u64::try_from(length).map_or(true, |len| len > MAX_MODEL_CACHE_ROW_BYTES) {
-            return Err(unreadable());
-        }
-        let cell = row.get_ref(2).map_err(|_| malformed())?;
-        let parsed: Value = match cell {
-            ValueRef::Text(text) => serde_json::from_slice(text),
-            ValueRef::Blob(blob) => serde_json::from_slice(blob),
-            _ => return Err(malformed()),
-        }
-        .map_err(|_| malformed())?;
-        let Value::Array(models) = parsed else {
-            return Err(malformed());
-        };
-        for candidate in &models {
-            let Value::Object(candidate) = candidate else {
-                return Err(malformed());
-            };
-            if candidate.get("id").and_then(Value::as_str) != Some(model) {
-                continue;
+        let updated_at: i64 = row.get(3).map_err(|_| malformed())?;
+        let says = row_says(row, provider, model);
+        match (decided, says) {
+            (_, RowSays::Silent) => {}
+            (None, RowSays::Window(window)) => decided = Some((updated_at, window)),
+            (None, RowSays::Disagrees | RowSays::Unreadable | RowSays::Malformed) => {
+                return Err(deciding_failure(says));
             }
-            match candidate.get("provider") {
-                None | Some(Value::Null) => {}
-                Some(Value::String(named)) if named == provider => {}
-                Some(_) => continue,
-            }
-            match candidate.get("contextWindow").and_then(Value::as_u64) {
-                Some(window) if window > 0 => windows.push(window),
-                _ => return Err(malformed()),
-            }
+            (Some((_, window)), RowSays::Window(other)) if other == window => {}
+            // As new as the deciding row: not an older build's, so it must agree.
+            (Some((newest, _)), _) if updated_at == newest => return Err(deciding_failure(says)),
+            (
+                Some(_),
+                RowSays::Window(_) | RowSays::Disagrees | RowSays::Unreadable | RowSays::Malformed,
+            ) => older_differ += 1,
         }
     }
-    match windows.split_first() {
-        None => Err(WindowMiss::NoEntry.into()),
-        Some((first, rest)) if rest.iter().all(|w| w == first) => Ok(*first),
-        Some(_) => Err(WindowMiss::CatalogDisagrees(label(path)).into()),
-    }
+    decided
+        .map(|(_, window)| (window, older_differ))
+        .ok_or_else(|| WindowMiss::NoEntry.into())
 }
 
 #[cfg(test)]
@@ -360,16 +428,20 @@ mod tests {
         WindowMemo::default().lookup(roots, provider, model)
     }
 
+    /// A cache whose rows are written oldest first: each row's `updated_at` is one more than the
+    /// last, as omp stamps the row it writes.
     fn write_cache(dir: &tempfile::TempDir, rows: &[(&str, &str)]) {
         let conn = Connection::open(dir.path().join(MODEL_CACHE_FILE_NAME)).must();
         conn.execute(
-            "CREATE TABLE model_cache (provider_id TEXT PRIMARY KEY, models TEXT)",
+            "CREATE TABLE model_cache (provider_id TEXT NOT NULL, \
+             materialization_policy TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL, \
+             models TEXT NOT NULL, PRIMARY KEY (provider_id, materialization_policy))",
             [],
         )
         .must();
+        drop(conn);
         for (id, models) in rows {
-            conn.execute("INSERT INTO model_cache VALUES (?1, ?2)", [id, models])
-                .must();
+            write_cache_row(dir, id, models);
         }
     }
 
@@ -394,7 +466,7 @@ mod tests {
     }
 
     #[test]
-    fn versioned_cache_rows_agree_or_disagree() {
+    fn the_newest_row_decides_and_older_rows_that_differ_are_counted() {
         let dir = tempfile::tempdir().must();
         write_cache(
             &dir,
@@ -405,23 +477,120 @@ mod tests {
             ],
         );
         let r = roots(&dir);
+        let agreeing = window(&r, "p", "m");
+        assert_eq!(agreeing.window.fact, Fact::Exact(Tokens::new(10)));
+        assert_eq!(agreeing.note, None, "older rows that agree say nothing");
+        // A newer build's row with another window decides; the two older rows are counted.
+        write_cache_row(&dir, "p:3", r#"[{"id":"m","contextWindow":11}]"#);
+        let newest = window(&r, "p", "m");
+        assert_eq!(newest.window.fact, Fact::Exact(Tokens::new(11)));
+        assert_eq!(
+            newest.note,
+            Some(WindowNote::OlderCacheRowsDiffer { rows: 2 })
+        );
+        // An older row that cannot be read does not decide; it is counted too.
+        write_cache_row_at(&dir, "p:0", r#"[{"id":"m","contextWindow":null}]"#, 0);
+        assert_eq!(
+            window(&r, "p", "m").note,
+            Some(WindowNote::OlderCacheRowsDiffer { rows: 3 })
+        );
+        // A row that does not list the model is no evidence either way.
+        write_cache_row(&dir, "p:4", r#"[{"id":"other","contextWindow":5}]"#);
         assert_eq!(
             window(&r, "p", "m").window.fact,
-            Fact::Exact(Tokens::new(10))
-        );
-        write_cache_row(&dir, "p:3", r#"[{"id":"m","contextWindow":11}]"#);
-        assert_eq!(
-            window(&r, "p", "m").miss,
-            Some(WindowMiss::CatalogDisagrees(label(
-                &dir.path().join(MODEL_CACHE_FILE_NAME)
-            )))
+            Fact::Exact(Tokens::new(11))
         );
     }
 
+    #[test]
+    fn rows_as_new_as_the_deciding_one_must_agree() {
+        let path = |dir: &tempfile::TempDir| label(&dir.path().join(MODEL_CACHE_FILE_NAME));
+        let dir = tempfile::tempdir().must();
+        write_cache(&dir, &[]);
+        write_cache_row_at(&dir, "p:1", r#"[{"id":"m","contextWindow":10}]"#, 7);
+        write_cache_row_at(&dir, "p:2", r#"[{"id":"m","contextWindow":11}]"#, 7);
+        assert_eq!(
+            window(&roots(&dir), "p", "m").miss,
+            Some(WindowMiss::CatalogDisagrees(path(&dir)))
+        );
+        // The newest row that lists the model is not what omp writes: no older row stands in.
+        let dir = tempfile::tempdir().must();
+        write_cache(
+            &dir,
+            &[
+                ("p:1", r#"[{"id":"m","contextWindow":10}]"#),
+                ("p:2", r#"[{"id":"m","contextWindow":"ten"}]"#),
+            ],
+        );
+        assert_eq!(
+            window(&roots(&dir), "p", "m").miss,
+            Some(WindowMiss::CatalogMalformed(path(&dir)))
+        );
+    }
+
+    /// One row, newer than every row already there.
     fn write_cache_row(dir: &tempfile::TempDir, id: &str, models: &str) {
         let conn = Connection::open(dir.path().join(MODEL_CACHE_FILE_NAME)).must();
-        conn.execute("INSERT INTO model_cache VALUES (?1, ?2)", [id, models])
+        let newest: i64 = conn
+            .query_row(
+                "SELECT COALESCE(MAX(updated_at), 0) FROM model_cache",
+                [],
+                |row| row.get(0),
+            )
             .must();
+        drop(conn);
+        insert_row(dir, id, "", models, newest + 1);
+    }
+
+    /// One row stamped `updated_at`.
+    fn write_cache_row_at(dir: &tempfile::TempDir, id: &str, models: &str, updated_at: i64) {
+        insert_row(dir, id, "", models, updated_at);
+    }
+
+    fn insert_row(dir: &tempfile::TempDir, id: &str, policy: &str, models: &str, at: i64) {
+        let conn = Connection::open(dir.path().join(MODEL_CACHE_FILE_NAME)).must();
+        conn.execute(
+            "INSERT INTO model_cache (provider_id, materialization_policy, updated_at, models) \
+             VALUES (?1, ?2, ?3, ?4)",
+            params![id, policy, at, models],
+        )
+        .must();
+    }
+
+    /// omp 19's shape: one row per omp build under the same `provider_id`, told apart by
+    /// `materialization_policy` (measured: omp 19.1.1's `models.db`). The newest build's decides.
+    #[test]
+    fn one_row_per_omp_build_the_newest_decides() {
+        let dir = tempfile::tempdir().must();
+        write_cache(&dir, &[]);
+        insert_row(
+            &dir,
+            "kilo",
+            "app-18.18.0:builder-1:rules-1-a",
+            r#"[{"id":"m","contextWindow":131072}]"#,
+            1_000,
+        );
+        insert_row(
+            &dir,
+            "kilo",
+            "app-19.4.7:builder-2:rules-1-b",
+            r#"[{"id":"m","contextWindow":163840}]"#,
+            2_000,
+        );
+        insert_row(
+            &dir,
+            "kilo",
+            "app-19.1.1:builder-2:rules-1-c",
+            r#"[{"id":"m","contextWindow":null}]"#,
+            1_500,
+        );
+        let outcome = window(&roots(&dir), "kilo", "m");
+        assert_eq!(outcome.window.fact, Fact::Exact(Tokens::new(163_840)));
+        assert_eq!(outcome.window.source, FactSource::OmpModelCache);
+        assert_eq!(
+            outcome.note,
+            Some(WindowNote::OlderCacheRowsDiffer { rows: 2 })
+        );
     }
 
     #[test]
@@ -505,11 +674,10 @@ mod tests {
         write_cache_row(&dir, "p:9", r#"[{"id":"m","contextWindow":12}]"#);
         let second = memo.lookup(&r, "p", "m");
         assert_eq!(first.window.fact, Fact::Exact(Tokens::new(10)));
+        assert_eq!(second.window.fact, Fact::Exact(Tokens::new(12)));
         assert_eq!(
-            second.miss,
-            Some(WindowMiss::CatalogDisagrees(label(
-                &dir.path().join(MODEL_CACHE_FILE_NAME)
-            )))
+            second.note,
+            Some(WindowNote::OlderCacheRowsDiffer { rows: 1 })
         );
         let third = memo.lookup(&r, "p", "m");
         assert_eq!(third, second, "unchanged files, memoized");
@@ -531,8 +699,9 @@ mod busy_tests {
         let writer = Connection::open(&path).must();
         writer
             .execute_batch(
-                "CREATE TABLE model_cache (provider_id TEXT PRIMARY KEY, models TEXT);
-                 INSERT INTO model_cache VALUES ('p', '[{\"id\":\"m\",\"contextWindow\":10}]');",
+                "CREATE TABLE model_cache (provider_id TEXT PRIMARY KEY, updated_at INTEGER, \
+                 models TEXT);
+                 INSERT INTO model_cache VALUES ('p', 1, '[{\"id\":\"m\",\"contextWindow\":10}]');",
             )
             .must();
         let roots = OmpLedgerRoots {

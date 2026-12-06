@@ -4,7 +4,7 @@
 
 use super::{
     AncestorMiss, BusyTime, Decimal, Fact, FactSource, LedgerFacts, OwnershipMiss, Percent, Reason,
-    Span, TimeComponent, TimingReason, Tokens, Usd, WindowMiss,
+    Span, TimeComponent, TimingReason, Tokens, Usd, WindowMiss, WindowNote,
 };
 use crate::domain::InertText;
 use crate::lexicon::{Term, Words};
@@ -208,6 +208,24 @@ pub fn window_miss_words(miss: &WindowMiss) -> String {
             "catalog {} gives this model more than one window",
             inert(label).as_str()
         ),
+    }
+}
+
+/// What a window lookup saw beside the window it used, in words (`gentle doctor`'s note).
+#[must_use]
+pub fn window_note_words(note: &WindowNote) -> String {
+    match note {
+        WindowNote::OlderCacheRowsDiffer { rows } => {
+            let (plural, verb) = if *rows == 1 {
+                ("", "gives")
+            } else {
+                ("s", "give")
+            };
+            format!(
+                "window from the newest model-cache row; {rows} older row{plural} (other omp \
+                 builds) {verb} this model another window or none readable"
+            )
+        }
     }
 }
 

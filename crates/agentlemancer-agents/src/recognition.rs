@@ -363,13 +363,19 @@ pub fn is_excluded_process(args: &str) -> bool {
 /// Every command omp dispatches its first argument to instead of a Session: the COMMANDS
 /// section of `omp --help` on omp 18.6.0 (measured 2026-10-06, Arc 13
 /// QA-OMP-SUBCOMMAND-COVERAGE), plus `serve`, `daemon` and `profile` from an earlier measured
-/// sample. Add-only: a command omp drops stays harmless here, and one it adds is a Session
-/// false positive until it is listed, so re-measure on every omp upgrade.
+/// sample, plus every name and alias omp 19.4.7 registers (`cli-commands.ts`, re-measured
+/// 2026-12-06 with `omp --help`). `launch` is a registered command too, but it starts a Session,
+/// so it is never listed. Add-only: a command omp drops stays harmless here, and one it adds is a
+/// Session false positive until it is listed, so re-measure on every omp upgrade.
 const OMP_SUBCOMMANDS: &[&str] = &[
+    "__complete",
     "acp",
     "agents",
+    "anonymize",
+    "auth",
     "auth-broker",
     "auth-gateway",
+    "bash",
     "bench",
     "browser-relay",
     "cleanse",
@@ -380,6 +386,7 @@ const OMP_SUBCOMMANDS: &[&str] = &[
     "compress",
     "config",
     "daemon",
+    "debug",
     "dry-balance",
     "find",
     "gallery",
@@ -389,24 +396,33 @@ const OMP_SUBCOMMANDS: &[&str] = &[
     "grievances",
     "if-bench",
     "images",
+    "img",
     "install",
     "join",
     "login",
     "models",
+    "mv",
     "play",
     "plugin",
+    "plugins",
     "predict",
     "profile",
     "ps",
+    "q",
     "read",
     "render",
     "say",
     "search",
+    "secrets",
     "serve",
+    "session",
     "setup",
+    "sh",
     "share",
     "shell",
+    "size-bench",
     "skill",
+    "skills",
     "ssh",
     "stats",
     "stream",
@@ -416,7 +432,11 @@ const OMP_SUBCOMMANDS: &[&str] = &[
     "ttsr",
     "update",
     "usage",
+    "web-search",
+    "wm-bench",
     "worktree",
+    "wt",
+    "zsh",
 ];
 
 /// The Harness one observed process is, if any — the recognizer production code and
@@ -903,12 +923,32 @@ mod tests {
         }
     }
 
-    /// Every command omp 18.6.0 lists under COMMANDS (`omp --help`, measured 2026-10-06) is a
-    /// subcommand, never a Session: omp dispatches a first argument that names a command to
-    /// that command (Arc 13 QA-OMP-SUBCOMMAND-COVERAGE; intent Q5).
+    /// Every command omp 18.6.0 lists under COMMANDS (`omp --help`, measured 2026-10-06), and
+    /// every name and alias omp 19.4.7 registers (re-measured 2026-12-06), is a subcommand, never
+    /// a Session: omp dispatches a first argument that names a command to that command (Arc 13
+    /// QA-OMP-SUBCOMMAND-COVERAGE; intent Q5). `omp launch …` is the one registered command that
+    /// starts a Session.
     #[test]
     fn every_documented_omp_subcommand_is_not_recognized() {
         for command in [
+            "__complete",
+            "anonymize",
+            "auth",
+            "bash",
+            "debug",
+            "img",
+            "mv",
+            "plugins",
+            "q",
+            "secrets",
+            "session",
+            "sh",
+            "size-bench",
+            "skills",
+            "web-search",
+            "wm-bench",
+            "wt",
+            "zsh",
             "acp",
             "agents",
             "auth-broker",
@@ -965,7 +1005,13 @@ mod tests {
                 "{args:?} is an omp subcommand, not a Session"
             );
         }
-        for interactive in ["omp", "omp fix the failing test", "omp --resume 1111"] {
+        for interactive in [
+            "omp",
+            "omp fix the failing test",
+            "omp --resume 1111",
+            "omp launch fix the failing test",
+            "omp --restore /s/2026-12-06T10-00-00-000Z_019bf48a-0593-72b1-867d-b3cf18bdbd00.jsonl",
+        ] {
             assert_eq!(
                 recognize_agent_process(&omp_row(interactive)),
                 Some(HarnessKind::Omp),

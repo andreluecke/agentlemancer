@@ -709,6 +709,7 @@ impl Fold {
             turn_time: WallTime::pending(),
             waiting_time: WallTime::pending(),
             window_miss: window_miss.map(|m: WindowMiss| m),
+            window_note: None,
             ownership_miss: miss,
         }
     }
