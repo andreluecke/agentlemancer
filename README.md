@@ -19,6 +19,10 @@ nothing by dying.
 invented; the frame is drawn by agentlemancer's own renderer and shown in WezTerm. At 40 columns
 the same list is a sidebar.*
 
+## Maturity
+Note that agentlemance is not a product. It's a hobby project to explore various aspects of agent management and having a bit of fun while doing it.
+If you're looking for something more serious checkout Herdr, Workmux and the like.
+
 ## Quick start
 
 **Prerequisites**
