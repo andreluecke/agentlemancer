@@ -4,12 +4,24 @@ Thank you for looking. agentlemancer watches other programs' sessions and must n
 misreport them, so changes go through a few more gates than usual. `README.md` says what a user sees;
 `AGENTS.md` adds what a coding agent working in this repository needs.
 
+## How to contribute today
+
+- **Issues are open.** Report a bug (name your versions: agentlemancer, WezTerm, the agents) or
+  suggest a change with the issue templates. Security problems go through
+  [SECURITY.md](SECURITY.md), never an issue.
+- **Pull requests are open to collaborators only.** The project does not take outside pull requests
+  at the moment. If you have a fix, describe it in an issue, with the patch inline if it is short.
+- **Forks are welcome** under the [licence](LICENSE).
+
+The rest of this page is how changes are made here, for collaborators and for anyone working in a
+fork.
+
 ## Before you start
 
 - **Small fixes** (a typo, a wrong doc, an obvious bug with a test, a fact added only to the `i`/`I`
-  overlay): open a pull request directly.
+  overlay): straight to a pull request.
 - **Anything larger** — a new key, a new state, a fact in the detail pane, a config field, a file
-  format, a new dependency — open an issue first. Decisions are recorded as ADRs in `docs/adr/`
+  format, a new dependency — starts with an issue. Decisions are recorded as ADRs in `docs/adr/`
   (indexed in [docs/adr/README.md](docs/adr/README.md)), and a change that contradicts one starts
   with an amendment to it.
 - Read `CONTEXT.md` before naming anything. Identifiers use its vocabulary verbatim.

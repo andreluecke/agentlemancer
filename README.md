@@ -328,10 +328,12 @@ Windows is not supported: agentlemancer needs `/bin/zsh` and a Unix process tabl
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and the test suites. Report security issues
-privately as described in [SECURITY.md](SECURITY.md). Ideas under consideration, none of them
-promised: an OS notification when an agent enters Needs you, drag-to-copy in the detail pane, lines
-changed split into code, tests and docs, and a third presentation beside immersive and plain.
+Issues are welcome: bug reports (with your versions) and suggestions. Pull requests are open to
+collaborators only for now; [CONTRIBUTING.md](CONTRIBUTING.md) says how changes are made. Report
+security issues privately as described in [SECURITY.md](SECURITY.md). Ideas under consideration,
+none of them promised: an OS notification when an agent enters Needs you, drag-to-copy in the
+detail pane, lines changed split into code, tests and docs, and a third presentation beside
+immersive and plain.
 
 ## License
 
