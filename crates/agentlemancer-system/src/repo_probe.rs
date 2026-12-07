@@ -827,19 +827,17 @@ fn is_bare_git_dir(path: &Path) -> bool {
 }
 
 /// Reads a worktree's own `.git` file — `gitdir: <path>` — and returns the path it names, or
-/// `None` when `folder/.git` is not that shape at all (missing, not a plain file, or not a
-/// `gitdir:` pointer): the ordinary "this folder was never a worktree" case, which `resolve`
-/// takes as `Ok(None)` rather than `RepoProbeError::WorktreeLinkBroken`.
+/// `None` when `folder/.git` is not that shape at all (missing, not a plain file, past the bound
+/// of [`crate::read_dot_git_file`], or not a `gitdir:` pointer): the ordinary "this folder was
+/// never a worktree" case, which `resolve` takes as `Ok(None)` rather than
+/// `RepoProbeError::WorktreeLinkBroken`.
 ///
 /// Whether the named path still resolves to anything is deliberately *not* checked here —
 /// that is exactly what git's own "not a working tree" refusal already established. This only
 /// recovers what the worktree itself still claims, so the error can name it.
 fn worktree_link_target(folder: &Path) -> Option<PathBuf> {
-    let dot_git = folder.join(".git");
-    if !dot_git.is_file() {
-        return None;
-    }
-    let contents = std::fs::read_to_string(&dot_git).ok()?;
+    let bytes = crate::read_dot_git_file(&folder.join(".git")).ok()?;
+    let contents = String::from_utf8(bytes).ok()?;
     let target = contents.trim().strip_prefix("gitdir:")?.trim();
     if target.is_empty() {
         return None;

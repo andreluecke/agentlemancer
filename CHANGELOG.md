@@ -19,6 +19,23 @@ change the configuration, the key map or the on-disk formats; each such change n
   `gentle doctor` notes how many older rows differ ([ADR-0049](docs/adr/0049-session-ledger.md),
   amended 2026-12-06).
 
+**Security** (from a static review)
+
+- A program's output is read to at most 16 MiB per stream. More — a multi-gigabyte commit subject
+  on a checked-out branch, say — makes that one call unavailable instead of filling the sidebar's
+  memory.
+- A worktree's `.git` file is read only when it is a regular file and at most 64 KiB long, so a
+  FIFO in its place can no longer stall the sidebar.
+- The data dir, its `events/` folder and any missing parent are created `0700`. `state.json`, event
+  files and the two sidecars are created `0600`. A folder that already exists keeps its mode:
+  `chmod 700` an older install's data dir to make it private too.
+- Saving `state.json` creates its temporary file exclusively, and event and sidecar writes do not
+  follow a symlink planted in a file's place.
+- The Portal and Summon pickers show a control character in a folder name as `<U+…>`. Before, it
+  vanished, so two different folders could read the same.
+- `scripts/identity_census.py` scans a tracked symlink as its target text (what git publishes)
+  instead of reading the file it points at.
+
 ## 0.1.0 — 2026-12-06 — first public release
 
 A WezTerm sidebar that shows, revives and organizes Claude Code, opencode and omp sessions, and the

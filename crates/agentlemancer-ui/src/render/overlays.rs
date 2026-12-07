@@ -164,7 +164,7 @@ pub(super) fn draw_summon(
     let bottom = body.y + body.height;
     let mut y = body.y;
 
-    let folder_line = folder.display().to_string();
+    let folder_line = inert(&folder.to_string_lossy());
     buf.set_string(
         body.x,
         y,

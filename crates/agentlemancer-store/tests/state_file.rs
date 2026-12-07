@@ -243,6 +243,28 @@ fn open_creates_a_missing_data_dir_and_reports_a_fresh_install() {
     assert_eq!(entry_names(&data_dir), vec![STATE_FILE_NAME.to_owned()]);
 }
 
+/// The data dir names the user's projects and Sessions: a dir `open` creates (parents included)
+/// is `0700`, and `state.json` is `0600` after every save, even over a file planted wider.
+#[test]
+fn a_created_data_dir_and_the_saved_state_file_are_private() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let mode = |path: &Path| ok(std::fs::metadata(path), "metadata").permissions().mode() & 0o777;
+    let dir = temp();
+    let parent = dir.path().join("nested");
+    let data_dir = parent.join("agentlemancer");
+    let store = store_at(&data_dir);
+    assert_eq!(mode(&parent), 0o700);
+    assert_eq!(mode(&data_dir), 0o700);
+
+    plant(&data_dir, PINNED_V1);
+    ok(
+        std::fs::set_permissions(store.state_path(), std::fs::Permissions::from_mode(0o644)),
+        "widening the planted file",
+    );
+    ok(store.save(&small_state("s1", "/home/u/p")), "save");
+    assert_eq!(mode(store.state_path()), 0o600);
+}
+
 #[test]
 fn open_is_idempotent_and_leaves_an_existing_state_file_alone() {
     let dir = temp();

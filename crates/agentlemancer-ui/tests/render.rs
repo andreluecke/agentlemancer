@@ -2806,6 +2806,39 @@ fn two_panes_in_the_same_folder_are_told_apart_by_tab_and_occupant() {
     );
 }
 
+/// A pane's folder is foreign text: one that differs from another only by a control character
+/// must not draw identically (ratatui drops control characters), or `enter` lands in the wrong
+/// pane. Both lines show the character minted inert.
+#[test]
+fn folders_differing_only_by_a_control_character_never_draw_alike() {
+    let (scene, mut panes, occupants) = picker_scene();
+    panes.truncate(1);
+    let mut twin = panes[0].clone();
+    twin.pane = PaneId::new(8);
+    twin.tab = TabId::new(2);
+    twin.cwd = Some(PathBuf::from("/w/pr\u{1}oj"));
+    panes[0].tab = TabId::new(2);
+    panes.push(twin);
+    let view = UiView {
+        panes: &panes,
+        occupants: &occupants,
+        ..scene.view()
+    };
+    let mut ui = UiState::new();
+    let _open = handle_key(
+        KeyEvent::new(KeyCode::Char('p'), KeyModifiers::NONE),
+        &mut ui,
+        &view,
+    );
+
+    let lines = rendered(44, PICKER_HEIGHT, &view, &ui);
+    assert!(
+        lines.contains(&"  t2 · pr<U+0001>oj".to_owned()),
+        "{lines:?}"
+    );
+    assert!(lines.contains(&"  /w/pr<U+0001>oj".to_owned()), "{lines:?}");
+}
+
 #[test]
 fn the_portal_pickers_hint_names_gentle_portal_and_avoids_the_bare_word_elsewhere() {
     // The picker's hint is the one place in this crate that renders a CLI command by name, so it

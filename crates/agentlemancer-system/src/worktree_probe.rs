@@ -2151,7 +2151,7 @@ pub fn created(worktree: &Path, main: bool, at: ElapsedMillis) -> GitAnswer<Time
         })
     };
     let dot_git = worktree.join(".git");
-    let text = match std::fs::read(&dot_git) {
+    let text = match crate::read_dot_git_file(&dot_git) {
         Ok(bytes) => bytes,
         Err(error) => return unknown("the worktree's .git file", error.to_string()),
     };

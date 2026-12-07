@@ -2592,9 +2592,11 @@ fn draw_pane_row(
         SELECTION_BLANK
     };
     let sep = ui.design().glyphs().structure(Structure::Separator);
+    // A pane's folder is foreign: minted inert (`ADR-0026`), so a control character in it shows
+    // as `<U+…>` rather than vanishing and two different folders never draw alike.
     let folder = pane.cwd.as_deref().and_then(Path::file_name).map_or_else(
         || "folder unknown".to_owned(),
-        |name| name.to_string_lossy().into_owned(),
+        |name| inert(&name.to_string_lossy()),
     );
     let mut first = format!("{prefix}t{}{sep}{folder}", pane.tab.as_u64());
     if let Some(occupant) = view.occupant_of(pane.pane).and_then(pane_occupant_label) {
@@ -2606,7 +2608,7 @@ fn draw_pane_row(
     let path = pane
         .cwd
         .as_ref()
-        .map_or_else(String::new, |cwd| cwd.display().to_string());
+        .map_or_else(String::new, |cwd| inert(&cwd.to_string_lossy()));
     let second = format!("{SELECTION_BLANK}{path}");
     buf.set_string(
         x,

@@ -42,6 +42,13 @@
 //! event that cannot be represented on the wire at all
 //! ([`EventLogError::Unrepresentable`]) — refused rather than written lossily.
 //!
+//! # Privacy (unix)
+//!
+//! A line names a Session's folder and what it did, so a root this crate creates is `0700` (and
+//! so is any missing parent: the reporter can be first to create the whole data dir), and an
+//! event file it creates is `0600`. On Linux and macOS an append never follows a symlink planted
+//! in a file's place. An existing folder's or file's mode is the user's and is left as found.
+//!
 //! # Rotation, and why an event's position survives it (ADR-0006)
 //!
 //! `PostToolUse` fires per tool call, so a live file grows without bound. [`EventLog::rotate`]
@@ -683,7 +690,7 @@ impl EventLog {
     /// (a file in its place, a permission denial). Retriable: the condition is in the
     /// environment and may clear.
     pub fn open(root: PathBuf) -> Result<Self, EventLogError> {
-        std::fs::create_dir_all(&root).map_err(|source| EventLogError::Unavailable {
+        create_private_dir_all(&root).map_err(|source| EventLogError::Unavailable {
             path: root.clone(),
             source,
         })?;
@@ -819,7 +826,7 @@ impl EventLog {
                 // The reporter has no second chance (ADR-0002): a vanished root is recreated
                 // and the write retried once before giving up. A failure to recreate the root
                 // is reported against the root itself, never the event file it was blocking.
-                if let Err(source) = std::fs::create_dir_all(&self.root) {
+                if let Err(source) = create_private_dir_all(&self.root) {
                     return Err(EventLogError::AppendFailed {
                         path: self.root.clone(),
                         source,
@@ -1293,15 +1300,44 @@ fn sanitize_component(input: &str, max_bytes: usize) -> String {
         .collect()
 }
 
-/// One `O_APPEND` write of an already-newline-terminated line, creating the file if needed.
+/// `root` and any missing parent, `0700` on unix (the module docs' "Privacy"); an existing
+/// directory is success and keeps its mode.
+fn create_private_dir_all(root: &Path) -> std::io::Result<()> {
+    let mut builder = std::fs::DirBuilder::new();
+    builder.recursive(true);
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+    builder.create(root)
+}
+
+/// `O_NOFOLLOW` as each platform's own `fcntl.h` spells it (the arm and arm64 Linux ABIs differ
+/// from the generic one). A platform not listed asks for no flag rather than a value borrowed
+/// from another kernel.
+#[cfg(all(target_os = "linux", any(target_arch = "aarch64", target_arch = "arm")))]
+const O_NOFOLLOW: i32 = 0o100_000;
+#[cfg(all(
+    target_os = "linux",
+    not(any(target_arch = "aarch64", target_arch = "arm"))
+))]
+const O_NOFOLLOW: i32 = 0o400_000;
+#[cfg(target_os = "macos")]
+const O_NOFOLLOW: i32 = 0x0100;
+#[cfg(all(unix, not(any(target_os = "linux", target_os = "macos"))))]
+const O_NOFOLLOW: i32 = 0;
+
+/// One `O_APPEND` write of an already-newline-terminated line, creating the file if needed
+/// (`0600` on unix) and never following a symlink in its place (`O_NOFOLLOW`: `ELOOP`).
 /// No locking: append-mode writes of a single line are what keeps concurrent writers from
 /// corrupting each other's lines.
 fn append_line(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let mut file = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)?;
-    file.write_all(bytes)
+    let mut options = std::fs::OpenOptions::new();
+    options.create(true).append(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt as _;
+        options.mode(0o600).custom_flags(O_NOFOLLOW);
+    }
+    options.open(path)?.write_all(bytes)
 }
 
 /// Per-file progress recorded in a [`Cursor`]: bytes consumed plus the identity of the file
@@ -1909,6 +1945,57 @@ mod existing_tests {
                 .len(),
             1,
             "an existing log reads what is there"
+        );
+    }
+
+    /// The module docs' "Privacy": a created root (and its missing parent) is `0700`, a created
+    /// event file `0600`, and a symlink in an event file's place is refused with its target
+    /// untouched.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn a_created_root_and_event_file_are_private_and_a_planted_symlink_is_not_followed() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let mode = |path: &std::path::Path| {
+            std::fs::metadata(path)
+                .unwrap_or_else(|error| panic!("{error}"))
+                .permissions()
+                .mode()
+                & 0o777
+        };
+        let dir = tempfile::TempDir::new().unwrap_or_else(|error| panic!("{error}"));
+        let data = dir.path().join("data");
+        let log = EventLog::open(data.join("events")).unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(mode(&data), 0o700);
+        assert_eq!(mode(&data.join("events")), 0o700);
+        let event = |session: &str| HookEventV1 {
+            v: HookEventV1::VERSION,
+            program: "claude-code".to_owned(),
+            session: SessionId::new(session.to_owned()),
+            kind: "Stop".to_owned(),
+            cwd: PathBuf::from("/w/proj"),
+            pane: None,
+            at: Timestamp::new(1_700_000_000_000),
+            note: None,
+            tool: None,
+            aborted: None,
+            level: None,
+            pid: None,
+            tool_use_id: None,
+            duration_ms: None,
+            agent_id: None,
+        };
+        assert!(log.append(&event("s-1")).is_ok());
+        let written = log.event_file("claude-code", &SessionId::new("s-1".to_owned()));
+        assert_eq!(mode(&written), 0o600);
+
+        let target = dir.path().join("operator-file");
+        std::fs::write(&target, b"keep").unwrap_or_else(|error| panic!("{error}"));
+        let planted = log.event_file("claude-code", &SessionId::new("s-2".to_owned()));
+        std::os::unix::fs::symlink(&target, &planted).unwrap_or_else(|error| panic!("{error}"));
+        assert!(log.append(&event("s-2")).is_err());
+        assert_eq!(
+            std::fs::read(&target).unwrap_or_else(|error| panic!("{error}")),
+            b"keep"
         );
     }
 }

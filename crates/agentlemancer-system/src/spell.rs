@@ -71,7 +71,7 @@ const O_NONBLOCK: i32 = 0o4000;
 /// The open is non-blocking, so a FIFO swapped in for the Spell between any metadata read and
 /// this open cannot park the caller waiting for a writer; the handle's own metadata, not the
 /// path's, then decides: anything but a regular file is refused with the handle dropped unread.
-fn open_regular(path: &Path) -> io::Result<std::fs::File> {
+pub(crate) fn open_regular(path: &Path) -> io::Result<std::fs::File> {
     use std::os::unix::fs::OpenOptionsExt as _;
 
     let file = std::fs::OpenOptions::new()

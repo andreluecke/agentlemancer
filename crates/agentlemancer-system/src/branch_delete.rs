@@ -93,9 +93,8 @@ impl BranchDeleter for GitBranchDeleter {
                 bin: self.git.clone(),
                 source,
             }),
-            // `Unread` is minted by the capture-file runner alone, which `git branch -D` does not
-            // use; were it ever to arrive, "lost" (an unknown result, read back) is its honest
-            // reading here.
+            // `Unread` here means git's output passed the runner's byte bound after an exit the
+            // runner kept; "lost" (an unknown result, read back) is its honest reading here.
             Err(RunFailure::Lost(source) | RunFailure::Unread { source, .. }) => {
                 Err(BranchDeleteError::Lost {
                     argv: reported_argv(&argv),

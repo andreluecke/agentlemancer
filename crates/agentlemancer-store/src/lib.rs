@@ -19,6 +19,11 @@
 //!   events/        # this crate — EVENTS_DIR_NAME
 //! ```
 //!
+//! Private on unix: what lives here names the user's projects and their Sessions' activity, so a
+//! data dir this crate creates is `0700` (and so is any missing parent, as the XDG Base Directory
+//! spec asks), and `state.json` is written `0600`. An existing folder's mode is the user's and is
+//! left as found.
+//!
 //! This crate owns the data-dir *layout* (ARCHITECTURE.md "One-way doors"): both names
 //! above, so the two one-way doors can never collide. `EVENTS_DIR_NAME` names the folder only —
 //! the event *file format* inside it belongs to `agentlemancer-event-log`, which receives
@@ -110,7 +115,7 @@
 mod dto;
 
 use std::fmt;
-use std::fs::File;
+use std::fs::{DirBuilder, File, OpenOptions};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -299,7 +304,8 @@ pub struct Store {
 }
 
 impl Store {
-    /// Prepares `data_dir` for use, creating it and any missing parents.
+    /// Prepares `data_dir` for use, creating it and any missing parents (`0700` on unix: the
+    /// module docs' "Private").
     ///
     /// Idempotent, and does **not** read `state.json`: a corrupt or too-new file surfaces from
     /// `load`, so the shell can still take `state_path` and start its watcher on a file it
@@ -310,7 +316,11 @@ impl Store {
     /// `StoreError::Io` with `IoAction::CreateDataDir` when the directory cannot be created —
     /// including when the path exists but is not a directory.
     pub fn open(data_dir: PathBuf) -> Result<Self, StoreError> {
-        std::fs::create_dir_all(&data_dir).map_err(|source| StoreError::Io {
+        let mut builder = DirBuilder::new();
+        builder.recursive(true);
+        #[cfg(unix)]
+        std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+        builder.create(&data_dir).map_err(|source| StoreError::Io {
             path: data_dir.clone(),
             action: IoAction::CreateDataDir,
             source,
@@ -383,6 +393,10 @@ impl Store {
     /// (No Silent Failures) and is surfaced as `StoreError::Io` even though `state.json`'s
     /// contents are already correct on disk at that point.
     ///
+    /// The temporary file is created **new** (`O_CREAT | O_EXCL`) and `0600` on unix: whatever
+    /// already holds its name — a planted symlink included — is refused untouched, never
+    /// followed or truncated, and the file renamed into place is readable by the user alone.
+    ///
     /// Output is deterministic — saving the same state twice writes identical bytes — so the
     /// shell's "save iff changed" never produces spurious file churn or watcher wakeups.
     ///
@@ -400,17 +414,17 @@ impl Store {
         let dir = self.state_path.parent().unwrap_or_else(|| Path::new("."));
         let temp_path = dir.join(temp_file_name());
 
-        let mut file = match File::create(&temp_path) {
-            Ok(file) => file,
-            Err(source) => {
-                cleanup_temp(&temp_path);
-                return Err(StoreError::Io {
-                    path: temp_path,
-                    action: IoAction::WriteTempFile,
-                    source,
-                });
-            }
-        };
+        let mut options = OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+        // Nothing to clean up on failure: an exclusive create that failed created nothing, and
+        // whatever holds the name is not ours to remove.
+        let mut file = options.open(&temp_path).map_err(|source| StoreError::Io {
+            path: temp_path.clone(),
+            action: IoAction::WriteTempFile,
+            source,
+        })?;
 
         if let Err(source) = file.write_all(&bytes) {
             cleanup_temp(&temp_path);

@@ -19,7 +19,8 @@ never prints the matched text or a denylist entry: a gate that quotes what it fo
 into a CI log.
 
 Modes:
-  (default)           every tracked file, as it is in the working tree
+  (default)           every tracked file, as it is in the working tree; a symlink as its target
+                      text (what git stores), never the file it points at
   --staged            every staged file, as it is in the index (the pre-commit hook)
   --message FILE      one commit message (the commit-msg hook)
   --history           every blob reachable from `git rev-list --all`, once per blob id and named
@@ -33,8 +34,10 @@ scanned; nothing is exempt. The last lines count the findings by class.
 """
 
 import collections
+import errno
 import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -89,6 +92,27 @@ def denylist():
         except re.error:
             sys.exit(f"identity census: denylist line {number} is not a valid regular expression")
     return patterns, sources
+
+
+def read_worktree(path):
+    """What a commit of `path` publishes, or None for what it cannot hold (a submodule folder).
+
+    Opened without following a final symlink and without blocking: a tracked link is scanned as
+    its target text, the bytes git stores for it, so a link to `/dev/zero` or a FIFO cannot stall
+    or exhaust the scan.
+    """
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return None
+    except OSError as error:
+        if error.errno == errno.ELOOP:
+            return os.fsencode(os.readlink(path))
+        raise
+    with os.fdopen(fd, "rb") as source:
+        if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+            return None
+        return source.read()
 
 
 def scan(name, data, classes, hits):
@@ -223,10 +247,8 @@ def main(argv):
             if staged:
                 data = git("show", f":{path}")
             else:
-                try:
-                    with open(path, "rb") as source:
-                        data = source.read()
-                except (IsADirectoryError, FileNotFoundError):
+                data = read_worktree(path)
+                if data is None:
                     continue
             if scan(path, data, classes, hits):
                 scanned += 1

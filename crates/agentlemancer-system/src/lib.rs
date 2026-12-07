@@ -103,6 +103,17 @@ const POLL_INTERVAL_MILLIS: u64 = 1;
 /// itself: a reader is abandoned, never waited on forever.
 const DRAIN_GRACE_MILLIS: u64 = 500;
 
+/// The most bytes one child stream, stdout or stderr, may hand any runner here. One byte more and
+/// the call is [`RunFailure::Unread`]: the exit is kept, the output refused whole, never cut into
+/// a plausible shorter answer.
+///
+/// Every runner reads another program's bytes, and some of those bytes are anyone's: a commit
+/// subject on a checked-out branch, a pane's screen, a hook's chatter. Unbounded, one
+/// multi-gigabyte subject would be held in memory on every tick. 16 MiB is far above what any
+/// call here prints in normal use and still a harmless allocation. A drain past the bound keeps
+/// reading and discarding, so the child is never stalled on a full pipe.
+const OUTPUT_CAP_BYTES: usize = 16 * 1024 * 1024;
+
 /// The binary shelled out to in order to signal a whole process group: Slay's own absolute
 /// [`ps::KILL_BIN`], run in a cleared environment.
 ///
@@ -228,7 +239,8 @@ pub(crate) enum RunFailure {
     /// best-effort; what it wrote before is unknown.
     Lost(io::Error),
     /// The child exited — its status is known — and what it wrote could not be read afterwards
-    /// (only [`run_outliving_with_timeout`]'s capture files can fail so): nothing was stopped.
+    /// (a capture file of [`run_outliving_with_timeout`] failed), or a stream passed
+    /// [`OUTPUT_CAP_BYTES`]: nothing was stopped.
     Unread {
         /// How the child ended.
         status: ExitStatus,
@@ -415,11 +427,12 @@ fn run_outliving_cancellable(
 
     let stdout = read(&stdout_file).map_err(|source| RunFailure::Unread { status, source })?;
     let stderr = read(&stderr_file).map_err(|source| RunFailure::Unread { status, source })?;
-    Ok(Ended::Exited(Output {
+    within_cap(Output {
         status,
         stdout,
         stderr,
-    }))
+    })
+    .map(Ended::Exited)
 }
 
 /// One private capture file in `dir`: `0600`, created new (an existing name, a planted symlink
@@ -444,13 +457,13 @@ fn capture_file(dir: &std::path::Path) -> io::Result<File> {
     Ok(file)
 }
 
-/// Everything `file` holds, from offset 0, by positional reads: the offset the child shares is
-/// never used.
+/// What `file` holds, from offset 0, by positional reads (the offset the child shares is never
+/// used), up to one byte past [`OUTPUT_CAP_BYTES`]: enough for [`within_cap`] to refuse it.
 fn read_capture(file: &File) -> io::Result<Vec<u8>> {
     let mut bytes = Vec::new();
     let mut chunk = vec![0_u8; 64 * 1024];
     let mut offset = 0_u64;
-    loop {
+    while bytes.len() <= OUTPUT_CAP_BYTES {
         match file.read_at(&mut chunk, offset) {
             Ok(0) => return Ok(bytes),
             Ok(read) => {
@@ -461,6 +474,23 @@ fn read_capture(file: &File) -> io::Result<Vec<u8>> {
             Err(error) => return Err(error),
         }
     }
+    bytes.truncate(OUTPUT_CAP_BYTES + 1);
+    Ok(bytes)
+}
+
+/// `output`, unless a stream passed [`OUTPUT_CAP_BYTES`] (a reader keeps one byte past the bound
+/// to say so): then [`RunFailure::Unread`] with the exit it had.
+fn within_cap(output: Output) -> Result<Output, RunFailure> {
+    if output.stdout.len() > OUTPUT_CAP_BYTES || output.stderr.len() > OUTPUT_CAP_BYTES {
+        return Err(RunFailure::Unread {
+            status: output.status,
+            source: io::Error::new(
+                io::ErrorKind::FileTooLarge,
+                format!("output passed the {OUTPUT_CAP_BYTES}-byte bound"),
+            ),
+        });
+    }
+    Ok(output)
 }
 
 /// [`run_with_timeout`] with the group kill run as `kill_bin` (tests: a recording stand-in).
@@ -514,11 +544,12 @@ fn run_classified_with(
             status,
             stdout,
             stderr,
-        } => Ok(Some(Output {
+        } => within_cap(Output {
             status,
             stdout,
             stderr,
-        })),
+        })
+        .map(Some),
         Waited::Unfinished {
             pipes_closed,
             stdout,
@@ -543,11 +574,15 @@ fn run_classified_with(
                 .or_else(|| recv_until(&stderr_rx, grace))
                 .unwrap_or_default();
 
-            Ok(status.map(|status| Output {
-                status,
-                stdout,
-                stderr,
-            }))
+            status
+                .map(|status| {
+                    within_cap(Output {
+                        status,
+                        stdout,
+                        stderr,
+                    })
+                })
+                .transpose()
         }
     }
 }
@@ -672,21 +707,31 @@ pub(crate) fn signal_group(pid: u32, kill_bin: &std::path::Path) {
         .status();
 }
 
-/// Spawns a thread that reads a pipe to completion and reports the bytes over the returned
-/// channel — or a thread that reports an empty buffer when there is no pipe to read (which
-/// `Command::stdout(Stdio::piped())` guarantees never happens in practice, but the type is
-/// `Option` and this stays total rather than assuming that).
+/// Spawns a thread that reads a pipe to its end and reports the bytes over the returned channel —
+/// or reports an empty buffer when there is no pipe to read (which `Command::stdout(Stdio::piped())`
+/// guarantees never happens in practice, but the type is `Option` and this stays total rather
+/// than assuming that).
+///
+/// At most one byte past [`OUTPUT_CAP_BYTES`] is kept, for [`within_cap`] to refuse; the rest is
+/// read and discarded, so a child writing more is never blocked on a full pipe.
 ///
 /// A channel rather than a `JoinHandle`, so a caller past its deadline can `recv_timeout`
 /// instead of blocking on `join` — see the leak trade-off documented on `run_with_timeout`.
 fn drain<P: io::Read + Send + 'static>(pipe: Option<P>) -> Receiver<Vec<u8>> {
     let (tx, rx) = mpsc::channel();
     thread::spawn(move || {
+        use io::Read as _;
+
         let mut buf = Vec::new();
         if let Some(mut pipe) = pipe {
             // Best-effort: a read error here (the pipe torn down by a kill) leaves `buf`
             // with whatever was captured before the tear-down.
-            let _ = pipe.read_to_end(&mut buf);
+            let kept = (&mut pipe)
+                .take(OUTPUT_CAP_BYTES as u64 + 1)
+                .read_to_end(&mut buf);
+            if kept.is_ok() && buf.len() > OUTPUT_CAP_BYTES {
+                let _ = io::copy(&mut pipe, &mut io::sink());
+            }
         }
         // If nobody is still listening — the receiver's grace window already ran out —
         // this send fails and is discarded: that is the abandoned half of the leak
@@ -718,6 +763,37 @@ pub(crate) fn reported_argv(argv: &[OsString]) -> Vec<String> {
     argv.iter()
         .map(|arg| arg.to_string_lossy().into_owned())
         .collect()
+}
+
+/// The most bytes [`read_dot_git_file`] reads: a worktree's `.git` file is `gitdir: <path>` and a
+/// newline, so anything longer is not one.
+const DOT_GIT_FILE_MAX_BYTES: usize = 64 * 1024;
+
+/// A linked worktree's own `.git` file, the one file of a worktree this crate reads itself
+/// (`repo_probe`, `worktree_probe::created`).
+///
+/// The folder is anyone's, so the file is foreign input: opened non-blocking and kept only when
+/// what opened is a regular file (`spell::open_regular` — a FIFO or a device never parks the
+/// tick), and read to at most [`DOT_GIT_FILE_MAX_BYTES`].
+///
+/// # Errors
+///
+/// The open's or the read's error; `InvalidInput` for anything but a regular file;
+/// `FileTooLarge` for a file past the bound.
+pub(crate) fn read_dot_git_file(dot_git: &std::path::Path) -> io::Result<Vec<u8>> {
+    use io::Read as _;
+
+    let mut bytes = Vec::new();
+    spell::open_regular(dot_git)?
+        .take(DOT_GIT_FILE_MAX_BYTES as u64 + 1)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() > DOT_GIT_FILE_MAX_BYTES {
+        return Err(io::Error::new(
+            io::ErrorKind::FileTooLarge,
+            format!("longer than {DOT_GIT_FILE_MAX_BYTES} bytes"),
+        ));
+    }
+    Ok(bytes)
 }
 
 /// Whether `path` names a file this process can execute.
@@ -1033,6 +1109,39 @@ mod tests {
         );
     }
 
+    /// A stream exactly at the bound is read whole; one byte more refuses the output whole (never
+    /// a truncated answer), keeps the exit, and still lets the child finish rather than stalling
+    /// it on a full pipe.
+    #[test]
+    fn output_past_the_bound_is_refused_whole_with_the_exit_kept() {
+        let at = format!("head -c {} /dev/zero", super::OUTPUT_CAP_BYTES);
+        let outcome = ok(
+            run_with_timeout(&mut shell(&at), Duration::from_secs(30)),
+            "a stream exactly at the bound",
+        );
+        assert_eq!(
+            outcome.map(|output| output.stdout.len()),
+            Some(super::OUTPUT_CAP_BYTES)
+        );
+
+        let past = format!(
+            "head -c {} /dev/zero >&2; exit 5",
+            super::OUTPUT_CAP_BYTES * 2
+        );
+        match run_classified_with(
+            &mut shell(&past),
+            Duration::from_secs(30),
+            Path::new("/bin/kill"),
+            &mut std::process::Child::try_wait,
+        ) {
+            Err(RunFailure::Unread { status, source }) => {
+                assert_eq!(status.code(), Some(5));
+                assert_eq!(source.kind(), std::io::ErrorKind::FileTooLarge);
+            }
+            other => panic!("expected Unread, got {other:?}"),
+        }
+    }
+
     #[test]
     fn the_group_kill_is_an_absolute_path() {
         assert!(
@@ -1290,6 +1399,39 @@ mod tests {
 
         assert_eq!(reported_argv(&argv), vec!["cli", "--cwd", "/tmp/ø"]);
     }
+
+    /// A worktree's `.git` is foreign input: a FIFO in its place is refused without waiting for a
+    /// writer, and a file past the bound is refused whole.
+    #[test]
+    fn a_dot_git_that_is_a_fifo_or_oversized_is_refused_and_a_pointer_is_read() {
+        let dir = ok(tempfile::TempDir::new(), "a temp dir");
+        let pointer = dir.path().join("pointer");
+        ok(
+            std::fs::write(&pointer, b"gitdir: /r/.git/worktrees/w\n"),
+            "a pointer",
+        );
+        assert_eq!(
+            ok(super::read_dot_git_file(&pointer), "reading a pointer"),
+            b"gitdir: /r/.git/worktrees/w\n"
+        );
+
+        let fifo = dir.path().join("fifo");
+        let made = Command::new("/usr/bin/mkfifo")
+            .env_clear()
+            .arg(&fifo)
+            .status();
+        assert!(made.is_ok_and(|status| status.success()), "mkfifo");
+        let refused = super::read_dot_git_file(&fifo).map_err(|error| error.kind());
+        assert_eq!(refused, Err(std::io::ErrorKind::InvalidInput));
+
+        let big = dir.path().join("big");
+        ok(
+            std::fs::write(&big, vec![b'x'; super::DOT_GIT_FILE_MAX_BYTES + 1]),
+            "an oversized file",
+        );
+        let refused = super::read_dot_git_file(&big).map_err(|error| error.kind());
+        assert_eq!(refused, Err(std::io::ErrorKind::FileTooLarge));
+    }
 }
 
 /// The capture-file runner of a write that must outlive agentlemancer (`ADR-0044`).
@@ -1478,5 +1620,24 @@ mod outliving_tests {
             !work.path().join("argv").exists(),
             "nothing was stopped after a known exit"
         );
+    }
+
+    #[test]
+    fn a_capture_past_the_output_bound_is_unread_with_its_status() {
+        let (work, captures) = (temp(), temp());
+        let kill = recording_kill(work.path());
+        let script = format!("head -c {} /dev/zero; exit 4", super::OUTPUT_CAP_BYTES + 1);
+        match run(
+            &mut shell(&script),
+            Duration::from_secs(30),
+            captures.path(),
+            &kill,
+        ) {
+            Err(RunFailure::Unread { status, source }) => {
+                assert_eq!(status.code(), Some(4));
+                assert_eq!(source.kind(), io::ErrorKind::FileTooLarge);
+            }
+            other => panic!("expected Unread, got {other:?}"),
+        }
     }
 }

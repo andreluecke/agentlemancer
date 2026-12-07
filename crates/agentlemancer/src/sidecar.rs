@@ -34,6 +34,8 @@
 //! trade: a torn write of either file costs exactly what losing the file costs, and a
 //! rename-based write for a value this cheap would be ceremony. A failed write is returned, so
 //! the user is told their `gentle portal` did not stick rather than discovering it a rotation later.
+//! A file a write creates is `0600`, and on Linux and macOS a write never follows a symlink
+//! planted in a sidecar's place: it fails (`ELOOP`) and is returned like any other failure.
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -406,13 +408,41 @@ fn read_optional(path: &Path) -> Result<Option<String>, SidecarError> {
     }
 }
 
-/// Replaces a file's contents.
+/// `O_NOFOLLOW` as each platform's own `fcntl.h` spells it (the arm and arm64 Linux ABIs differ
+/// from the generic one). A platform not listed asks for no flag rather than a value borrowed
+/// from another kernel.
+#[cfg(all(target_os = "linux", any(target_arch = "aarch64", target_arch = "arm")))]
+const O_NOFOLLOW: i32 = 0o100_000;
+#[cfg(all(
+    target_os = "linux",
+    not(any(target_arch = "aarch64", target_arch = "arm"))
+))]
+const O_NOFOLLOW: i32 = 0o400_000;
+#[cfg(target_os = "macos")]
+const O_NOFOLLOW: i32 = 0x0100;
+#[cfg(all(unix, not(any(target_os = "linux", target_os = "macos"))))]
+const O_NOFOLLOW: i32 = 0;
+
+/// Replaces a file's contents: created `0600`, never through a symlink (the module docs'
+/// "Failure honesty").
 fn write_all(path: &Path, body: &str) -> Result<(), SidecarError> {
-    fs::write(path, body).map_err(|source| SidecarError::Io {
-        path: path.to_owned(),
-        verb: "written",
-        source,
-    })
+    use io::Write as _;
+
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt as _;
+        options.mode(0o600).custom_flags(O_NOFOLLOW);
+    }
+    options
+        .open(path)
+        .and_then(|mut file| file.write_all(body.as_bytes()))
+        .map_err(|source| SidecarError::Io {
+            path: path.to_owned(),
+            verb: "written",
+            source,
+        })
 }
 
 impl fmt::Display for Portal {
@@ -713,6 +743,30 @@ mod tests {
             Ok(read) => assert_eq!(read, portal),
             Err(error) => panic!("what was written must read back, got {error}"),
         }
+    }
+
+    /// The module docs: a sidecar a write creates is `0600`, and a symlink planted in its place
+    /// fails the write with the link's target untouched.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn a_written_sidecar_is_private_and_a_planted_symlink_is_not_followed() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let dir = temp();
+        let portal = Portal {
+            pane: Some(PaneId::new(12)),
+            witness: None,
+        };
+        let path = portal_path_in(dir.path());
+        assert!(save_portal(&path, &portal).is_ok());
+        let mode = std::fs::metadata(&path).map(|meta| meta.permissions().mode() & 0o777);
+        assert_eq!(mode.ok(), Some(0o600));
+
+        let target = dir.path().join("operator-file");
+        assert!(std::fs::write(&target, b"keep").is_ok());
+        let hints = hints_path_in(dir.path());
+        assert!(std::os::unix::fs::symlink(&target, &hints).is_ok());
+        assert!(save_hints(&hints, &Hints::default()).is_err());
+        assert_eq!(std::fs::read(&target).ok(), Some(b"keep".to_vec()));
     }
 
     #[test]
