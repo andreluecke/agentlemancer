@@ -437,6 +437,12 @@ pub(crate) struct Watch {
     /// Each demanded Card's last plan.
     plans: BTreeMap<CardId, LedgerWatchPlan>,
     shared: Arc<Mutex<Sources>>,
+    /// The paths that remove and rename events named since the last sync. `notify` keeps its
+    /// watches by path, and when it reads such an event it drops its watch on the path and the
+    /// watches under it — even a watch made after the event happened, on the directory that
+    /// replaced the one removed. A directory at or under one of these paths is watched again
+    /// whatever its identity says.
+    gone: Arc<Mutex<BTreeSet<PathBuf>>>,
     /// Requests whose arming failed once and are to be re-planned.
     failed: Vec<(HarnessKind, LedgerRequest)>,
     /// Requests whose arming failed a second time are collected here until said.
@@ -449,7 +455,7 @@ pub(crate) struct Watch {
     native: NativeDirty,
 }
 
-fn locked(shared: &Mutex<Sources>) -> std::sync::MutexGuard<'_, Sources> {
+fn locked<T>(shared: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     shared.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
@@ -508,6 +514,8 @@ impl Watch {
         let marks = native.clone();
         let shared: Arc<Mutex<Sources>> = Arc::new(Mutex::new(BTreeMap::new()));
         let seen = Arc::clone(&shared);
+        let gone: Arc<Mutex<BTreeSet<PathBuf>>> = Arc::new(Mutex::new(BTreeSet::new()));
+        let heard_gone = Arc::clone(&gone);
         let started = notify::recommended_watcher(move |result: notify::Result<Event>| {
             let sources = locked(&seen);
             let mark = |card: &CardId| marks.mark(card);
@@ -540,6 +548,13 @@ impl Watch {
                             | EventKind::Remove(_)
                             | EventKind::Modify(ModifyKind::Name(_))
                     );
+                    // Before any Card is told: the replan that follows must see it.
+                    if matches!(
+                        event.kind,
+                        EventKind::Remove(_) | EventKind::Modify(ModifyKind::Name(_))
+                    ) {
+                        locked(&heard_gone).extend(event.paths.iter().cloned());
+                    }
                     for (card, plan) in sources.iter() {
                         if event.paths.iter().any(|path| relevant(path, plan)) {
                             mark(card);
@@ -557,6 +572,7 @@ impl Watch {
                 watched: BTreeMap::new(),
                 plans: BTreeMap::new(),
                 shared,
+                gone,
                 failed: Vec::new(),
                 retried: BTreeSet::new(),
                 unavailable: None,
@@ -568,6 +584,7 @@ impl Watch {
                 watched: BTreeMap::new(),
                 plans: BTreeMap::new(),
                 shared,
+                gone,
                 failed: Vec::new(),
                 retried: BTreeSet::new(),
                 unavailable: Some(LaneError::WatchStart {
@@ -663,6 +680,7 @@ impl Watch {
                     .filter_map(|root| nearest_existing(root)),
             )
             .collect();
+        let heard = std::mem::take(&mut *locked(&self.gone));
         for gone in self
             .watched
             .keys()
@@ -679,9 +697,11 @@ impl Watch {
             // under the same path (a project, a Session folder or `subagents/`) leaves the name
             // in `watched` and nothing watching. The identity is read before the watch is made,
             // so a replacement racing the arming is only ever seen as a difference, and the next
-            // plan watches again.
+            // plan watches again. A removal `notify` read after this directory was last watched
+            // may have dropped that watch (`gone`), whatever the identity.
             let now = directory_identity(&dir);
-            if now.is_some() && self.watched.get(&dir) == Some(&now) {
+            let named_gone = heard.iter().any(|path| dir.starts_with(path));
+            if now.is_some() && !named_gone && self.watched.get(&dir) == Some(&now) {
                 continue;
             }
             if self.watched.remove(&dir).is_some() {
@@ -897,8 +917,11 @@ mod tests {
         }
     }
 
-    /// Replaces `victim` by an empty tree of the same name, re-arms the same plan, and returns
-    /// whether a file created in the new `subagents/` is heard.
+    /// Replaces `victim` by an empty tree of the same name and returns whether a file created in
+    /// the new `subagents/` is heard. It re-arms the same plan as the lane does: once after the
+    /// replacement, and again on every `Dirty` that changed the topology (`note_command`). The
+    /// replacement's events may reach `notify` after the re-arming, and `notify` then drops the
+    /// new watches (the race this pins).
     fn heard_after_replacing(victim: fn(&Estate) -> &PathBuf) -> bool {
         let root = tempfile::tempdir().expect("tempdir");
         let estate = Estate::new(root.path());
@@ -919,7 +942,7 @@ mod tests {
 
         fs::remove_dir_all(victim(&estate)).expect("remove");
         estate.make();
-        // The plan is the same names: only an identity check can tell the watches are dead.
+        // The plan is the same names: only the lane's own checks can tell the watches are dead.
         watch.arm(card.harness, &request, estate.plan());
         assert_eq!(watch.take_failed(), Vec::new());
 
@@ -927,16 +950,26 @@ mod tests {
             Some(LaneCommand::Dirty { topology, .. }) => Some(*topology),
             _ => None,
         };
+        let append = || {
+            fs::OpenOptions::new()
+                .append(true)
+                .open(&estate.main)
+                .and_then(|mut file| file.write_all(b"{}\n"))
+                .expect("append");
+        };
         // A barrier: a plain append is a Dirty that is no topology, and the kernel queues the
-        // replacement's events ahead of it, so once it is heard nothing earlier is pending.
-        fs::OpenOptions::new()
-            .append(true)
-            .open(&estate.main)
-            .and_then(|mut file| file.write_all(b"{}\n"))
-            .expect("append");
+        // replacement's events ahead of it, so once it is heard every earlier event has been
+        // read and answered. An append made before a re-arming may be lost with a dropped
+        // watch, so each re-arming appends again.
+        append();
         loop {
             match rx.recv_timeout(Duration::from_secs(10)) {
                 Ok(input) if dirty(&input) == Some(false) => break,
+                Ok(input) if dirty(&input) == Some(true) => {
+                    watch.arm(card.harness, &request, estate.plan());
+                    assert_eq!(watch.take_failed(), Vec::new());
+                    append();
+                }
                 Ok(_) => {}
                 Err(mpsc::RecvTimeoutError::Timeout | mpsc::RecvTimeoutError::Disconnected) => {
                     panic!("the barrier append was not heard")
