@@ -4,12 +4,12 @@
 # A green `cargo test --workspace` prints thousands of lines, and every reader of them (a person or
 # a coding agent) pays to read them; worse, output capped mid-run cannot tell a partial pass from a
 # complete one. So: on success this prints ONE summary line for the whole battery (the test counts,
-# then clippy, fmt and rustdoc) and keeps the full log; on failure it prints only what failed.
+# then clippy, fmt, rustdoc and deny) and keeps the full log; on failure it prints only what failed.
 #
 # Usage:  scripts/battery-test.sh [--log <path>]
 # Exit:   0 = every stage green. Non-zero = something failed, and it was printed.
 #
-# Stages: test, clippy (zero-warning gate), fmt, rustdoc.
+# Stages: test, clippy (zero-warning gate), fmt, rustdoc, deny (CI's dependency gate).
 set -eu
 
 LOG="${TMPDIR:-/tmp}/agentlemancer-battery-$$.log"
@@ -70,10 +70,28 @@ stage() {
     return 0
 }
 
+# The cargo-deny CI pins (.github/workflows/ci.yml, "Install cargo-deny 0.20.2"): bump both together.
+DENY_VERSION=0.20.2
+
+# CI's blocking dependency gate (advisories, licences, bans, sources; deny.toml), run as CI runs it,
+# so a new advisory turns this red before a push rather than after. It fetches the advisory
+# database each run: offline, or without cargo-deny, the stage fails and says why. A battery that
+# skipped the check could not honestly say GREEN.
+deny_check() {
+    if [ "$(cargo deny --version 2>/dev/null)" != "cargo-deny $DENY_VERSION" ]; then
+        # One line: the failure report shows only lines starting with `error`.
+        printf 'error: cargo-deny %s is required (found: %s); run: cargo install cargo-deny --version %s --locked\n' \
+            "$DENY_VERSION" "$(cargo deny --version 2>/dev/null || echo none)" "$DENY_VERSION"
+        return 1
+    fi
+    cargo deny --color never --locked check
+}
+
 stage test    cargo test --workspace --no-fail-fast
 stage clippy  cargo clippy --workspace --all-targets -- -D warnings
 stage fmt     cargo fmt --all -- --check --color=never
 stage rustdoc env RUSTDOCFLAGS=-Dwarnings cargo doc --workspace --no-deps
+stage deny    deny_check
 
 if [ "$failed" -ne 0 ]; then
     printf 'battery: RED. Full log: %s\n' "$LOG" >&2
@@ -88,4 +106,4 @@ summary=$(grep -hE '^test result:' "$LOG" | awk '
         if ($i == "ignored;") g += $(i-1)
     } }
     END { printf "%d passed / %d failed / %d ignored", p, f, g }')
-printf 'battery: GREEN — %s; clippy 0; fmt clean; rustdoc 0. Log: %s\n' "$summary" "$LOG"
+printf 'battery: GREEN — %s; clippy 0; fmt clean; rustdoc 0; deny ok. Log: %s\n' "$summary" "$LOG"

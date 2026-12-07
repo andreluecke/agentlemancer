@@ -52,13 +52,15 @@ Prerequisites for the fast suite:
 - Node.js (`node` on `PATH`): the opencode plugin and omp extension tests run the generated code under
   it, and fail without it.
 - python3, for the git hooks below (the identity census).
+- cargo-deny 0.20.2, the version CI pins, for the battery's dependency check:
+  `cargo install cargo-deny --version 0.20.2 --locked`.
 
 ```sh
 git clone https://github.com/andreluecke/agentlemancer.git
 cd agentlemancer
 git config core.hooksPath scripts/hooks   # the identity census on every commit
 cargo build --workspace                   # the toolchain is pinned in rust-toolchain.toml
-scripts/battery-test.sh                   # test, clippy, fmt and rustdoc
+scripts/battery-test.sh                   # test, clippy, fmt, rustdoc and cargo deny
 ```
 
 ### The commit hooks
@@ -76,9 +78,16 @@ the pre-commit hook refuses it on `main`.
 
 ## Running the tests
 
-`scripts/battery-test.sh` runs the fast suite (test, clippy, fmt, rustdoc), prints one summary line
-when everything is green and only what failed otherwise. The fast suite never touches your real
-agent configs, data or running WezTerm; CI runs it on Ubuntu.
+`scripts/battery-test.sh` runs the fast suite (test, clippy, fmt, rustdoc, `cargo deny check`),
+prints one summary line when everything is green and only what failed otherwise. The fast suite
+never touches your real agent configs, data or running WezTerm; CI runs it on Ubuntu.
+
+`cargo deny` is CI's dependency gate (`deny.toml`): advisories, licences, bans and sources. It
+downloads the RustSec advisory database on every run, so the battery needs the network, and it can
+turn red without a change of yours when a new advisory names a crate in `Cargo.lock`. That is the
+point: it fails before a push rather than after. Update the crate (`cargo update -p <crate>`) in its
+own commit. CI also runs every Monday, so an advisory against an unchanged `main` shows up within a
+week.
 
 The end-to-end journeys drive a real agentlemancer inside a private, headless WezTerm and are not run
 in CI. `scripts/e2e-local.sh` runs them in a Linux Docker image, in both presentations; that is the
@@ -198,7 +207,7 @@ requests, never a private label.
 
 The same list is in `.github/pull_request_template.md`.
 
-- `scripts/battery-test.sh` is green: tests, zero clippy warnings, `cargo fmt`, rustdoc.
+- `scripts/battery-test.sh` is green: tests, zero clippy warnings, `cargo fmt`, rustdoc, `cargo deny`.
 - New behaviour has tests through the public interface, isolated in their own temp dirs, waiting on
   state rather than sleeping. No test is skipped, disabled or weakened to make a change pass.
 - The rules in `AGENTS.md` and `docs/PRINCIPLES.md` hold, above all: never lie about state, no panics
@@ -210,7 +219,7 @@ The same list is in `.github/pull_request_template.md`.
   format, naming its ADR.
 - No machine or personal details (host names, home paths, private addresses) in code, fixtures,
   docs or commit messages. The census hook and CI check for them.
-- A new dependency is a reviewed decision: say why in the pull request; `cargo deny` must pass.
+- A new dependency is a reviewed decision: say why in the pull request.
 
 ## Licensing
 

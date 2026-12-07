@@ -2,7 +2,8 @@
 
 ## Checklist
 
-- [ ] `scripts/battery-test.sh` is green: tests, zero clippy warnings, `cargo fmt`, rustdoc.
+- [ ] `scripts/battery-test.sh` is green: tests, zero clippy warnings, `cargo fmt`, rustdoc,
+      `cargo deny`.
 - [ ] New behaviour has tests through the public interface, isolated in their own temp dirs, waiting
       on state rather than sleeping. No test is skipped, disabled or weakened.
 - [ ] The rules in `AGENTS.md` and `docs/PRINCIPLES.md` hold: never lie about state, no panics or
@@ -14,6 +15,6 @@
       naming its ADR.
 - [ ] No machine or personal details (host names, home paths, private addresses) in code, fixtures,
       docs or commit messages.
-- [ ] A new dependency is explained here, and `cargo deny` passes.
+- [ ] A new dependency is explained here.
 
 The full list, and the recipes for a new key or a detail-pane fact, are in `CONTRIBUTING.md`.

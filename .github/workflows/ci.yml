@@ -4,13 +4,21 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Weekly, on main: a RustSec advisory published against an unchanged lockfile turns the cargo-deny
+  # gate red within a week, not at whatever push comes next (2026-12-06's serde_json advisories
+  # surfaced only on the following day's push). Monday 05:17 UTC, off the hour GitHub delays most.
+  # GitHub runs schedules on the default branch only, not in forks by default, and pauses them
+  # after 60 days without repository activity.
+  schedule:
+    - cron: "17 5 * * 1"
 
 # The job only reads the repository. Nothing it runs needs to write to it.
 permissions:
   contents: read
 
 # A second push to the same branch cancels the first: nothing here is a deploy, so the only run
-# worth finishing is the newest one.
+# worth finishing is the newest one. A scheduled run shares main's group; both check out main's
+# newest commit, so whichever is cancelled, that commit is still checked.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -54,19 +62,19 @@ jobs:
 
       # No machine, account or private address in the tracked tree (scripts/identity_census.py).
       # The denylist is a repository secret, because the list itself is what it guards, so this
-      # step runs before any other action can touch the runner. A push to the upstream repository
-      # must have it; a fork has no such secret, and a pull request from a fork gets no secrets, so
-      # both run the generic classes and say so in their log.
+      # step runs before any other action can touch the runner. A push or scheduled run of the
+      # upstream repository must have it; a fork has no such secret, and a pull request from a fork
+      # gets no secrets, so both run the generic classes and say so in their log.
       - name: Identity census
         env:
           IDENTITY_DENYLIST: ${{ secrets.IDENTITY_DENYLIST }}
-          REQUIRE: ${{ github.event_name == 'push' && github.repository == 'andreluecke/agentlemancer' && '--require-denylist' || '' }}
+          REQUIRE: ${{ (github.event_name == 'push' || github.event_name == 'schedule') && github.repository == 'andreluecke/agentlemancer' && '--require-denylist' || '' }}
         run: python3 scripts/identity_census.py ${REQUIRE:+"$REQUIRE"}
 
       - name: Identity census over the history
         env:
           IDENTITY_DENYLIST: ${{ secrets.IDENTITY_DENYLIST }}
-          REQUIRE: ${{ github.event_name == 'push' && github.repository == 'andreluecke/agentlemancer' && '--require-denylist' || '' }}
+          REQUIRE: ${{ (github.event_name == 'push' || github.event_name == 'schedule') && github.repository == 'andreluecke/agentlemancer' && '--require-denylist' || '' }}
         run: python3 scripts/identity_census.py --history ${REQUIRE:+"$REQUIRE"}
 
       # `.arc/` holds local run records. They are never committed to main, so a tracked one is
@@ -200,7 +208,8 @@ jobs:
 
       # `cargo audit` above only reports (deny.toml says why). From here on the steps block: cargo-deny
       # is the dependency gate for advisories, licences, bans and sources, as `deny.toml` and
-      # CONTRIBUTING.md state.
+      # CONTRIBUTING.md state. scripts/battery-test.sh runs the same check locally, pinned to the same
+      # version: bump both together.
       - name: Install cargo-deny 0.20.2
         if: ${{ !cancelled() }}
         run: |
